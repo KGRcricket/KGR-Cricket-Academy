@@ -1,0 +1,122 @@
+"use client";
+
+import { ActionForm } from "@/components/form/action-form";
+import { PasswordInput } from "@/components/form/password-input";
+import { Field } from "@/components/form/field";
+import { SubmitButton } from "@/components/form/submit-button";
+import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
+import type { ActionState } from "@/lib/actions";
+import type { StudentRow, TrainingTypeRow } from "@/lib/database.types";
+import { formatMoney } from "@/lib/format";
+
+export function StudentForm({
+  action,
+  trainingTypes,
+  student,
+  today,
+}: {
+  action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
+  trainingTypes: TrainingTypeRow[];
+  student?: StudentRow;
+  today: string;
+}) {
+  return (
+    <ActionForm action={action} className="max-w-3xl">
+      {student ? <input type="hidden" name="id" value={student.id} /> : null}
+
+      <fieldset className="grid gap-4 rounded-xl border p-4 sm:grid-cols-2">
+        <legend className="px-1 text-sm font-medium">Student</legend>
+        <Field name="full_name" label="Full name" required>
+          <Input id="full_name" name="full_name" defaultValue={student?.full_name} required />
+        </Field>
+        <Field name="date_of_birth" label="Date of birth">
+          <Input id="date_of_birth" name="date_of_birth" type="date" max={today} defaultValue={student?.date_of_birth ?? ""} />
+        </Field>
+        <Field name="training_type_id" label="Training type" required>
+          <NativeSelect id="training_type_id" name="training_type_id" className="w-full" defaultValue={student?.training_type_id ?? ""} required>
+            <NativeSelectOption value="" disabled>
+              Choose…
+            </NativeSelectOption>
+            {trainingTypes.map((t) => (
+              <NativeSelectOption key={t.id} value={t.id} disabled={!t.active && t.id !== student?.training_type_id}>
+                {t.name} — {formatMoney(t.monthly_fee)}/month
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </Field>
+        <Field name="fee_override" label="Custom monthly fee" hint="Leave blank to use the training type's standard fee.">
+          <Input id="fee_override" name="fee_override" type="number" min={0} step="0.01" inputMode="decimal" defaultValue={student?.fee_override ?? ""} />
+        </Field>
+        <Field name="join_date" label="Joining date" required>
+          <Input id="join_date" name="join_date" type="date" defaultValue={student?.join_date ?? today} required />
+        </Field>
+        <Field name="status" label="Status">
+          <NativeSelect id="status" name="status" className="w-full" defaultValue={student?.status ?? "active"}>
+            <NativeSelectOption value="active">Active</NativeSelectOption>
+            <NativeSelectOption value="inactive">Inactive</NativeSelectOption>
+          </NativeSelect>
+        </Field>
+      </fieldset>
+
+      <fieldset className="grid gap-4 rounded-xl border p-4 sm:grid-cols-2">
+        <legend className="px-1 text-sm font-medium">Father / guardian</legend>
+        <Field name="guardian_name" label="Father / guardian name" required>
+          <Input id="guardian_name" name="guardian_name" defaultValue={student?.guardian_name} required />
+        </Field>
+        <Field name="guardian_phone" label="Phone" required>
+          <Input id="guardian_phone" name="guardian_phone" type="tel" inputMode="tel" defaultValue={student?.guardian_phone} required />
+        </Field>
+        <Field name="alt_phone" label="Alternate phone">
+          <Input id="alt_phone" name="alt_phone" type="tel" inputMode="tel" defaultValue={student?.alt_phone ?? ""} />
+        </Field>
+        <Field name="email" label="Email">
+          <Input id="email" name="email" type="email" defaultValue={student?.email ?? ""} />
+        </Field>
+        <Field name="address" label="Address" className="sm:col-span-2">
+          <Textarea id="address" name="address" rows={2} defaultValue={student?.address ?? ""} />
+        </Field>
+        <label className="flex items-start gap-2 text-sm sm:col-span-2">
+          <input type="checkbox" name="guardian_consent" defaultChecked={student?.guardian_consent} className="mt-0.5 size-4" />
+          <span>
+            Guardian has agreed to the academy storing these details for training and fee records.
+            <span className="block text-xs text-muted-foreground">Recommended for minors under India&apos;s DPDP Act 2023.</span>
+          </span>
+        </label>
+      </fieldset>
+
+      {!student ? (
+        <fieldset className="grid gap-4 rounded-xl border p-4 sm:grid-cols-2">
+          <legend className="px-1 text-sm font-medium">Student login (optional)</legend>
+          <p className="text-sm text-muted-foreground sm:col-span-2">
+            Give the student (or parent) a Login ID and password so they can check their own fees, payments and receipts. They
+            can&apos;t see other students. Leave the password empty to skip — you can create the login later from the student&apos;s page.
+          </p>
+          <Field name="login_id" label="Login ID" hint="Leave blank to use the Student ID (e.g. STU-0004), shown after saving.">
+            <Input
+              id="login_id"
+              name="login_id"
+              placeholder="Same as Student ID"
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={30}
+            />
+          </Field>
+          <Field name="login_password" label="Password" hint="At least 8 characters. Use Generate, then Copy and give it privately.">
+            <PasswordInput id="login_password" generate required={false} />
+          </Field>
+        </fieldset>
+      ) : null}
+
+      <Field name="notes" label="Notes">
+        <Textarea id="notes" name="notes" rows={2} defaultValue={student?.notes ?? ""} />
+      </Field>
+
+      <div>
+        <SubmitButton pendingText="Saving…">{student ? "Save changes" : "Add student"}</SubmitButton>
+      </div>
+    </ActionForm>
+  );
+}

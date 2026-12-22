@@ -1,0 +1,87 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { KeyRoundIcon, LogOutIcon } from "lucide-react";
+import { formatDate, formatMoney } from "@/lib/format";
+import { loginIdFromEmail } from "../../(app)/students/student-login";
+import { signOut } from "../../login/actions";
+import { getPortalData } from "../data";
+import { LinkRow, Panel, PortalTitle } from "../ui";
+
+export const metadata: Metadata = { title: "My profile" };
+
+function Row({ label, value }: { label: string; value: React.ReactNode }) {
+  return (
+    <div className="flex items-start justify-between gap-4 py-2.5">
+      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dd className="text-right text-sm font-medium break-words">{value || "—"}</dd>
+    </div>
+  );
+}
+
+export default async function PortalProfile() {
+  const { student, session } = await getPortalData();
+  if (!student) notFound();
+  const loginId = loginIdFromEmail(session.email) ?? student.student_code;
+  const initials = student.full_name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]!.toUpperCase())
+    .join("");
+
+  return (
+    <>
+      <PortalTitle title="My profile" />
+
+      <section className="mb-5 flex items-center gap-4 rounded-3xl bg-[linear-gradient(135deg,var(--portal-pitch),var(--portal-pitch-2))] p-5 text-white">
+        <span className="grid size-16 shrink-0 place-items-center rounded-full bg-white text-xl font-bold text-[var(--portal-pitch)]">{initials}</span>
+        <div className="min-w-0">
+          <p className="truncate text-xl font-bold">{student.full_name}</p>
+          <p className="text-sm text-white/80">
+            {student.student_code} · {student.training_type} · {student.status === "active" ? "Active" : "Inactive"}
+          </p>
+        </div>
+      </section>
+
+      <div className="grid gap-5 md:grid-cols-2">
+        <Panel title="Training">
+          <dl className="divide-y">
+            <Row label="Student ID" value={<span className="font-mono">{student.student_code}</span>} />
+            <Row label="Training type" value={student.training_type} />
+            <Row label="Monthly fee" value={formatMoney(student.monthly_fee)} />
+            <Row label="Joined" value={formatDate(student.join_date)} />
+            <Row label="Date of birth" value={student.date_of_birth ? formatDate(student.date_of_birth) : null} />
+          </dl>
+        </Panel>
+
+        <Panel title="Family & contact">
+          <dl className="divide-y">
+            <Row label="Father / guardian" value={student.guardian_name} />
+            <Row label="Phone" value={student.guardian_phone} />
+            <Row label="Alternate phone" value={student.alt_phone} />
+            <Row label="Email" value={student.email} />
+            <Row label="Address" value={student.address} />
+          </dl>
+          <p className="mt-2 text-xs text-muted-foreground">Something wrong? Please tell the academy office to update it.</p>
+        </Panel>
+
+        <Panel title="Login & security" className="md:col-span-2">
+          <dl className="mb-2 divide-y">
+            <Row label="Login ID" value={<span className="font-mono">{loginId}</span>} />
+          </dl>
+          <div className="-mx-2 grid">
+            <LinkRow href="/portal/account" icon={<KeyRoundIcon />} title="Change password" subtitle="Choose a new password you'll remember" />
+          </div>
+          <form action={signOut} className="mt-3">
+            <button
+              type="submit"
+              className="flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium text-red-700 hover:bg-red-50"
+            >
+              <LogOutIcon className="size-4" /> Sign out
+            </button>
+          </form>
+        </Panel>
+      </div>
+    </>
+  );
+}

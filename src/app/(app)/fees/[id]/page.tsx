@@ -1,0 +1,264 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeftIcon } from "lucide-react";
+import { PageHeader } from "@/components/page-header";
+import { FeeStatusBadge, VoidedBadge } from "@/components/status-badge";
+import { VoidDialog } from "@/components/form/void-dialog";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { hasRole, requireRole } from "@/lib/auth";
+import { formatDate, formatMoney, formatMonth, PAYMENT_MODE_LABEL, todayISO } from "@/lib/format";
+import { createClient } from "@/lib/supabase/server";
+import { cn } from "@/lib/utils";
+import { voidFeeRecord, voidPayment } from "../actions";
+import { AddFeeRecordDialog, RecordPaymentDialog } from "../fee-dialogs";
+
+export const metadata: Metadata = { title: "Fee record" };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export default async function FeeRecordPage({ params }: PageProps<"/fees/[id]">) {
+  const session = await requireRole("viewer");
+  const canStaff = hasRole(session, "staff");
+  const isAdmin = hasRole(session, "admin");
+  const { id } = await params;
+  if (!UUID.test(id)) notFound();
+
+  const supabase = await createClient();
+  const { data: fee, error } = await supabase.from("v_fee_records").select("*").eq("id", id).maybeSingle();
+  if (error) {
+    return (
+      <Alert variant="destructive">
+        <AlertDescription>Could not load this fee record: {error.message}</AlertDescription>
+      </Alert>
+    );
+  }
+  if (!fee) notFound();
+
+  const [{ data: payments }, { data: discounts }, { data: voidedBy }] = await Promise.all([
+    supabase.from("v_payments").select("*").eq("fee_record_id", fee.id).order("created_at"),
+    supabase
+      .from("v_discounts")
+      .select("*")
+      .eq("student_id", fee.student_id)
+      .eq("status", "approved")
+      .lte("from_month", fee.fee_month)
+      .gte("to_month", fee.fee_month)
+      .order("from_month"),
+    fee.voided_by
+      ? supabase.from("profiles").select("full_name").eq("id", fee.voided_by).maybeSingle()
+      : Promise.resolve({ data: null }),
+  ]);
+
+  const isVoid = fee.status === "void";
+  const outstanding = Number(fee.outstanding);
+  const livePayments = (payments ?? []).filter((p) => !p.voided);
+  const today = todayISO();
+  const monthKey = fee.fee_month.slice(0, 7);
+
+  return (
+    <>
+      <Link href={`/fees?month=${monthKey}`} className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "mb-2 -ml-2")}>
+        <ArrowLeftIcon /> Fees for {formatMonth(fee.fee_month)}
+      </Link>
+      <PageHeader
+        title={`${fee.student_name} · ${formatMonth(fee.fee_month)}`}
+        description={
+          <>
+            <Link href={`/students/${fee.student_id}`} className="hover:underline">
+              {fee.student_code}
+            </Link>{" "}
+            · {fee.training_type}
+          </>
+        }
+        actions={
+          <>
+            {canStaff && !isVoid && outstanding > 0 ? (
+              <RecordPaymentDialog
+                fee={{ id: fee.id, outstanding, fee_month: fee.fee_month, student_name: fee.student_name }}
+                today={today}
+                trigger={<Button>Record payment</Button>}
+              />
+            ) : null}
+            {canStaff && isVoid ? (
+              <AddFeeRecordDialog
+                students={[{ id: fee.student_id, label: fee.student_name }]}
+                defaultStudentId={fee.student_id}
+                defaultMonth={monthKey}
+                trigger={<Button variant="outline">Re-issue fee</Button>}
+              />
+            ) : null}
+          </>
+        }
+      />
+
+      {isVoid ? (
+        <Alert className="mb-4">
+          <AlertTitle>This fee record is void</AlertTitle>
+          <AlertDescription>
+            Reason: {fee.void_reason ?? "—"}
+            <br />
+            Voided {formatDate(fee.voided_at)}
+            {voidedBy?.full_name ? ` by ${voidedBy.full_name}` : ""}.
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Card className="lg:col-span-1">
+          <CardHeader>
+            <CardTitle className="flex items-center justify-between gap-2">
+              Fee <FeeStatusBadge status={fee.status} />
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+              <dt className="text-muted-foreground">Month</dt>
+              <dd className="text-right">{formatMonth(fee.fee_month)}</dd>
+              <dt className="text-muted-foreground">Fee</dt>
+              <dd className="text-right tabular-nums">{formatMoney(fee.base_fee)}</dd>
+              <dt className="text-muted-foreground">Discount</dt>
+              <dd className="text-right tabular-nums">− {formatMoney(fee.discount_amount)}</dd>
+              <dt className="font-medium">Payable</dt>
+              <dd className="text-right font-medium tabular-nums">{formatMoney(fee.payable)}</dd>
+              <dt className="text-muted-foreground">Paid</dt>
+              <dd className="text-right tabular-nums text-emerald-700 dark:text-emerald-400">{formatMoney(fee.amount_paid)}</dd>
+              <dt className="font-medium">Balance</dt>
+              <dd
+                className={cn(
+                  "text-right font-semibold tabular-nums",
+                  !isVoid && outstanding > 0 && "text-red-700 dark:text-red-400",
+                )}
+              >
+                {formatMoney(isVoid ? 0 : outstanding)}
+              </dd>
+              <dt className="text-muted-foreground">Due date</dt>
+              <dd className="text-right">{formatDate(fee.due_date)}</dd>
+              <dt className="text-muted-foreground">Father / guardian</dt>
+              <dd className="text-right">
+                {fee.guardian_name}
+                <span className="block text-xs text-muted-foreground">{fee.guardian_phone}</span>
+              </dd>
+            </dl>
+            {fee.notes ? <p className="mt-4 rounded-md bg-muted p-2 text-sm whitespace-pre-wrap">{fee.notes}</p> : null}
+          </CardContent>
+        </Card>
+
+        <div className="grid content-start gap-4 lg:col-span-2">
+          <Card>
+            <CardHeader>
+              <CardTitle>Payments</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {payments && payments.length ? (
+                <div className="overflow-x-auto rounded-lg border">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Receipt</TableHead>
+                        <TableHead>Date</TableHead>
+                        <TableHead>Mode</TableHead>
+                        <TableHead className="text-right">Amount</TableHead>
+                        <TableHead>Reference</TableHead>
+                        <TableHead>Recorded by</TableHead>
+                        <TableHead />
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {payments.map((p) => (
+                        <TableRow key={p.id} className={p.voided ? "text-muted-foreground" : undefined}>
+                          <TableCell className="whitespace-nowrap">
+                            <Link href={`/fees/receipt/${p.id}`} className="font-medium hover:underline">
+                              {p.receipt_no}
+                            </Link>
+                          </TableCell>
+                          <TableCell className="whitespace-nowrap">{formatDate(p.paid_on)}</TableCell>
+                          <TableCell>{PAYMENT_MODE_LABEL[p.mode] ?? p.mode}</TableCell>
+                          <TableCell className={cn("text-right tabular-nums", p.voided && "line-through")}>
+                            {formatMoney(p.amount)}
+                          </TableCell>
+                          <TableCell className="max-w-48 truncate">{p.reference ?? "—"}</TableCell>
+                          <TableCell className="whitespace-nowrap">{p.recorded_by_name ?? "—"}</TableCell>
+                          <TableCell className="whitespace-nowrap text-right">
+                            {p.voided ? (
+                              <span className="inline-flex flex-col items-end gap-0.5">
+                                <VoidedBadge />
+                                {p.void_reason ? <span className="text-xs">{p.void_reason}</span> : null}
+                              </span>
+                            ) : isAdmin ? (
+                              <VoidDialog
+                                id={p.id}
+                                action={voidPayment}
+                                title="Void this payment?"
+                                description={`Receipt ${p.receipt_no} for ${formatMoney(p.amount)} will no longer count, and the balance goes back up. This cannot be undone.`}
+                                confirmLabel="Void payment"
+                              />
+                            ) : null}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">No payments yet.</p>
+              )}
+            </CardContent>
+          </Card>
+
+          {discounts && discounts.length ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>Approved discounts for this month</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ul className="grid gap-2 text-sm">
+                  {discounts.map((d) => (
+                    <li key={d.id} className="flex flex-wrap justify-between gap-2">
+                      <span>
+                        {d.discount_type === "percent" ? `${Number(d.value)}%` : formatMoney(d.value)} — {d.reason}
+                      </span>
+                      <span className="text-muted-foreground">
+                        {formatMonth(d.from_month)} – {formatMonth(d.to_month)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-2 text-xs text-muted-foreground">The total discount is capped at the monthly fee.</p>
+              </CardContent>
+            </Card>
+          ) : null}
+
+          {isAdmin && !isVoid ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>Void this fee record</CardTitle>
+              </CardHeader>
+              <CardContent className="grid gap-2 text-sm text-muted-foreground">
+                <p>
+                  Use this if the fee was created by mistake. The record stays in the history but no longer counts.
+                  {livePayments.length
+                    ? ` First void the ${livePayments.length} payment${livePayments.length === 1 ? "" : "s"} above.`
+                    : ""}
+                </p>
+                <div>
+                  <VoidDialog
+                    id={fee.id}
+                    action={voidFeeRecord}
+                    title="Void this fee record?"
+                    description="All payments on it must be voided first. You can re-issue a new fee for the same month afterwards."
+                    label="Void fee record"
+                    confirmLabel="Void fee record"
+                  />
+                </div>
+              </CardContent>
+            </Card>
+          ) : null}
+        </div>
+      </div>
+    </>
+  );
+}
