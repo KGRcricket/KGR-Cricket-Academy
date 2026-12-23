@@ -1,20 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { MessageCircleIcon } from "lucide-react";
 import { BackLink } from "@/components/back-link";
 import { PageHeader } from "@/components/page-header";
 import { FeeStatusBadge, VoidedBadge } from "@/components/status-badge";
 import { VoidDialog } from "@/components/form/void-dialog";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { hasRole, requireRole } from "@/lib/auth";
+import { BRAND_NAME } from "@/lib/brand";
 import { formatDate, formatMoney, formatMonth, PAYMENT_MODE_LABEL, todayISO } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { voidFeeRecord, voidPayment } from "../actions";
 import { AddFeeRecordDialog, RecordPaymentDialog } from "../fee-dialogs";
+import { feeReminderLink } from "../reminder";
 import { ScreenshotsWaiting } from "../screenshots/waiting-link";
 
 export const metadata: Metadata = { title: "Fee" };
@@ -39,7 +42,7 @@ export default async function FeeRecordPage({ params }: PageProps<"/fees/[id]">)
   }
   if (!fee) notFound();
 
-  const [{ data: payments }, { data: discounts }, { data: voidedBy }, { data: waiting }] = await Promise.all([
+  const [{ data: payments }, { data: discounts }, { data: voidedBy }, { data: waiting }, { data: settings }] = await Promise.all([
     supabase.from("v_payments").select("*").eq("fee_record_id", fee.id).order("created_at"),
     supabase
       .from("v_discounts")
@@ -53,8 +56,10 @@ export default async function FeeRecordPage({ params }: PageProps<"/fees/[id]">)
       ? supabase.from("profiles").select("full_name").eq("id", fee.voided_by).maybeSingle()
       : Promise.resolve({ data: null }),
     supabase.from("v_payment_proofs").select("id").eq("fee_record_id", fee.id).eq("status", "waiting").maybeSingle(),
+    supabase.from("academy_settings").select("academy_name").maybeSingle(),
   ]);
 
+  const reminder = feeReminderLink(fee, settings?.academy_name ?? BRAND_NAME);
   const isVoid = fee.status === "void";
   const outstanding = Number(fee.outstanding);
   const livePayments = (payments ?? []).filter((p) => !p.voided);
@@ -82,6 +87,11 @@ export default async function FeeRecordPage({ params }: PageProps<"/fees/[id]">)
                 today={today}
                 trigger={<Button>Take payment</Button>}
               />
+            ) : null}
+            {reminder ? (
+              <a href={reminder} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline" })}>
+                <MessageCircleIcon /> WhatsApp reminder
+              </a>
             ) : null}
             {canStaff && isVoid ? (
               <AddFeeRecordDialog

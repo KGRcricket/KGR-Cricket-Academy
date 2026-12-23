@@ -13,6 +13,7 @@ export const studentSchema = z.object({
   email: z.email("Enter a valid email").optional(),
   address: z.string().max(500).optional(),
   training_type_id: z.coerce.number({ error: "Choose a training type" }).int().positive("Choose a training type"),
+  session: z.enum(["morning", "evening", "both"], { error: "Choose a session" }),
   fee_override: z.coerce.number().min(0, "Fee cannot be negative").optional(),
   join_date: z.iso.date("Use a valid date"),
   status: z.enum(["active", "inactive"]).default("active"),

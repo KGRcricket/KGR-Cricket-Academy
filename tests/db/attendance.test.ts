@@ -6,7 +6,8 @@ let staff: string, viewer: string, alice: string, bob: string, aliceLogin: strin
 let today: string;
 
 type Mark = { student_id: string; status: string | null };
-const save = (day: string, marks: Mark[]) => t.one<{ n: number }>(`select save_attendance($1, $2::jsonb) as n`, [day, JSON.stringify(marks)]);
+const save = (day: string, marks: Mark[], session = "morning") =>
+  t.one<{ n: number }>(`select save_attendance($1, $2::jsonb, $3) as n`, [day, JSON.stringify(marks), session]);
 const on = async (day: string) => t.all<Mark>(`select student_id, status from attendance where day = $1`, [day]);
 
 beforeAll(async () => {
@@ -56,8 +57,34 @@ describe("attendance", () => {
     await t.asUser(staff);
     await save("2026-03-02", [{ student_id: alice, status: "present" }]);
     await save("2026-03-04", [{ student_id: alice, status: "absent" }]);
-    const row = await t.one(`select present, absent, marks from v_attendance_months where student_id = $1 and month = '2026-03-01'`, [alice]);
-    expect(row).toEqual({ present: 1, absent: 1, marks: { "2": "present", "4": "absent" } });
+    const row = await t.one(`select present, absent, marks, session from v_attendance_months where student_id = $1 and month = '2026-03-01'`, [alice]);
+    expect(row).toEqual({ present: 1, absent: 1, marks: { "2": "present", "4": "absent" }, session: "morning" });
+  });
+
+  it("keeps morning and evening apart", async () => {
+    await t.asUser(staff);
+    await save("2026-05-04", [{ student_id: alice, status: "present" }]);
+    expect((await save("2026-05-04", [{ student_id: alice, status: "absent" }], "evening")).n).toBe(1);
+    const rows = await t.all(`select session, present, absent from v_attendance_months where student_id = $1 and month = '2026-05-01' order by session`, [alice]);
+    expect(rows).toEqual([
+      { session: "evening", present: 0, absent: 1 },
+      { session: "morning", present: 1, absent: 0 },
+    ]);
+    await save("2026-05-04", [{ student_id: alice, status: null }], "evening");
+    expect(await on("2026-05-04")).toEqual([{ student_id: alice, status: "present" }]);
+    await expect(save("2026-05-04", [{ student_id: alice, status: "present" }], "night")).rejects.toThrow(/morning or the evening/);
+  });
+
+  it("stores a student's session and shows it in the list", async () => {
+    await t.asUser(staff);
+    await t.db.query(`update students set session = 'both' where id = $1`, [alice]);
+    expect(await t.all(`select full_name, session from v_students order by full_name`)).toEqual([
+      { full_name: "Alice", session: "both" },
+      { full_name: "Bob", session: null },
+    ]);
+    await expect(t.db.query(`update students set session = 'night' where id = $1`, [alice])).rejects.toThrow(/check constraint/);
+    await t.asAnon();
+    await expect(t.all(`select * from v_students`)).rejects.toThrow(/permission denied/);
   });
 
   it("lets read-only users look, and students see only their own; neither can mark", async () => {
@@ -86,8 +113,8 @@ describe("attendance", () => {
       `select action, old_data, new_data, changed_by from audit_log where table_name = 'attendance' and row_id = '2026-04-01' order by id`,
     );
     expect(log.map((l) => l.action)).toEqual(["INSERT", "UPDATE"]);
-    expect(log[1]!.old_data).toEqual({ name: "01 Apr 2026", "Bob (STU-0002)": "Present" });
-    expect(log[1]!.new_data).toEqual({ name: "01 Apr 2026", "Bob (STU-0002)": "Absent" });
+    expect(log[1]!.old_data).toEqual({ name: "01 Apr 2026, morning", "Bob (STU-0002)": "Present" });
+    expect(log[1]!.new_data).toEqual({ name: "01 Apr 2026, morning", "Bob (STU-0002)": "Absent" });
     expect(log.every((l) => l.changed_by === staff)).toBe(true);
   });
 });

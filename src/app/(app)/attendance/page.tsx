@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/page-header";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { isDay } from "@/lib/attendance";
+import { currentSession, inSession, isSession, isDay } from "@/lib/attendance";
 import { hasRole, requireRole } from "@/lib/auth";
 import { todayISO } from "@/lib/format";
 import { loadPhotoUrls } from "@/lib/photos";
@@ -11,18 +11,19 @@ import { AttendanceTabs } from "./tabs";
 
 export const metadata: Metadata = { title: "Attendance" };
 
-/** Who came on one day. Staff and admins mark it here; read-only users see the same list. */
+/** Who came to one session. Staff and admins mark it here; read-only users see the same list. */
 export default async function AttendancePage({ searchParams }: PageProps<"/attendance">) {
   const session = await requireRole("viewer");
   const canMark = hasRole(session, "staff");
   const today = todayISO();
-  const { date } = await searchParams;
+  const { date, session: chosen } = await searchParams;
   const day = isDay(date) && date <= today ? date : today;
+  const time = isSession(chosen) ? chosen : currentSession();
 
   const supabase = await createClient();
   const [students, marks, types, photos] = await Promise.all([
-    supabase.from("students").select("id, full_name, student_code, training_type_id, status").lte("join_date", day).order("full_name"),
-    supabase.from("attendance").select("student_id, status").eq("day", day),
+    supabase.from("students").select("id, full_name, student_code, training_type_id, session, status").lte("join_date", day).order("full_name"),
+    supabase.from("attendance").select("student_id, status").eq("day", day).eq("session", time),
     supabase.from("training_types").select("id, name").order("name"),
     loadPhotoUrls(),
   ]);
@@ -32,21 +33,22 @@ export default async function AttendancePage({ searchParams }: PageProps<"/atten
   return (
     <>
       <PageHeader title="Attendance" description={canMark ? "Mark who came to training." : "See who came to training."} />
-      <AttendanceTabs active="day" day={day} month={day.slice(0, 7)} />
+      <AttendanceTabs active="day" day={day} month={day.slice(0, 7)} session={time} />
       {error ? (
         <Alert variant="destructive">
           <AlertDescription>Could not load attendance: {error.message}</AlertDescription>
         </Alert>
       ) : (
         <DaySheet
-          key={day}
+          key={`${day} ${time}`}
           day={day}
+          session={time}
           today={today}
           canMark={canMark}
           types={types.data ?? []}
-          // Students who left stay on the days they were marked.
+          // Students who left, or moved to the other session, stay where they were marked.
           students={(students.data ?? [])
-            .filter((s) => s.status === "active" || markOf.has(s.id))
+            .filter((s) => (s.status === "active" && inSession(s.session, time)) || markOf.has(s.id))
             .map((s) => ({
               id: s.id,
               name: s.full_name,

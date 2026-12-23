@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChevronRightIcon, CircleCheckIcon, PackageIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import type { SessionCounts } from "@/lib/attendance-data";
 import type { DashboardSummary, VPayment } from "@/lib/database.types";
 import { formatMoney, formatMonth, PAYMENT_MODE_LABEL } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -212,12 +213,8 @@ export function LowStock({ items }: { items: { id: string; name: string; balance
   );
 }
 
-export type DayCounts = { present: number; absent: number } | null;
-
-/** Attendance of one day in a few words. */
-export function attendanceNote(counts: DayCounts, activeStudents: number) {
-  const marked = counts ? counts.present + counts.absent : 0;
-  if (!counts || !marked) return "Not marked yet";
-  const rest = Math.max(0, activeStudents - marked);
-  return `${counts.absent} absent${rest ? `, ${rest} not marked` : ""}`;
+/** Attendance of one session in a few words. */
+export function attendanceNote(counts: SessionCounts | undefined) {
+  if (!counts || !(counts.present + counts.absent)) return "Not marked yet";
+  return `${counts.present} present, ${counts.absent} absent${counts.notMarked ? `, ${counts.notMarked} not marked` : ""}`;
 }

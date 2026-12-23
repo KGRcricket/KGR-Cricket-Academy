@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PlusIcon } from "lucide-react";
+import { FilterBar } from "@/components/filter-bar";
 import { PageHeader } from "@/components/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { isSession, SESSION_LABEL, SESSIONS } from "@/lib/attendance";
 import { hasRole, requireRole } from "@/lib/auth";
 import { loadPhotoUrls } from "@/lib/photos";
 import { createClient } from "@/lib/supabase/server";
-import { cn } from "@/lib/utils";
 import { StudentsTable } from "./students-table";
 
 export const metadata: Metadata = { title: "Students" };
@@ -23,20 +24,24 @@ export default async function StudentsPage({ searchParams }: PageProps<"/student
   const sp = await searchParams;
   const status = FILTERS.some((f) => f.key === sp.status) ? (sp.status as string) : "active";
   const typeId = typeof sp.type === "string" ? Number(sp.type) : undefined;
+  const group = isSession(sp.session) || sp.session === "none" ? sp.session : undefined;
 
   const supabase = await createClient();
   let query = supabase.from("v_students").select("*").order("full_name");
   if (status !== "all") query = query.eq("status", status as "active" | "inactive");
   if (typeId) query = query.eq("training_type_id", typeId);
-  const [{ data: students, error }, { data: types }, photos] = await Promise.all([
+  if (group === "none") query = query.is("session", null);
+  else if (group) query = query.in("session", [group, "both"]);
+  const [{ data: students, error }, { data: types }, photos, { count: noSession }] = await Promise.all([
     query,
     supabase.from("training_types").select("id, name").order("name"),
     loadPhotoUrls(),
+    supabase.from("students").select("id", { count: "exact", head: true }).eq("status", "active").is("session", null),
   ]);
 
   const link = (patch: Record<string, string | undefined>) => {
     const params = new URLSearchParams();
-    const next = { status, type: typeId ? String(typeId) : undefined, ...patch };
+    const next = { status, type: typeId ? String(typeId) : undefined, session: group, ...patch };
     Object.entries(next).forEach(([k, v]) => v && params.set(k, v));
     return `/students?${params.toString()}`;
   };
@@ -55,30 +60,39 @@ export default async function StudentsPage({ searchParams }: PageProps<"/student
         }
       />
 
-      <div className="mb-4 flex flex-wrap gap-2">
-        {FILTERS.map((f) => (
-          <Link
-            key={f.key}
-            href={link({ status: f.key })}
-            className={cn(buttonVariants({ variant: status === f.key ? "default" : "outline", size: "sm" }))}
-          >
-            {f.label}
-          </Link>
-        ))}
-        <span className="mx-1 hidden w-px bg-border sm:block" />
-        <Link href={link({ type: undefined })} className={buttonVariants({ variant: !typeId ? "secondary" : "ghost", size: "sm" })}>
-          All training
-        </Link>
-        {(types ?? []).map((t) => (
-          <Link
-            key={t.id}
-            href={link({ type: String(t.id) })}
-            className={buttonVariants({ variant: typeId === t.id ? "secondary" : "ghost", size: "sm" })}
-          >
-            {t.name}
-          </Link>
-        ))}
-      </div>
+      {hasRole(session, "staff") && noSession ? (
+        <Alert className="mb-4">
+          <AlertDescription>
+            {noSession} active {noSession === 1 ? "student has" : "students have"} no session yet. Open the student, press Edit and choose Morning, Evening or both.
+            <Link href="/students?session=none" className="flex min-h-11 w-fit items-center font-semibold text-primary underline underline-offset-4">
+              Show them
+            </Link>
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
+      <FilterBar
+        filters={[
+          { label: "Status", active: status, options: FILTERS.map((f) => ({ ...f, href: link({ status: f.key }) })) },
+          {
+            label: "Session",
+            active: group ?? "",
+            options: [
+              { key: "", label: "All sessions", short: "Session", href: link({ session: undefined }) },
+              ...SESSIONS.map((s) => ({ key: s, label: SESSION_LABEL[s], href: link({ session: s }) })),
+              ...(noSession || group === "none" ? [{ key: "none", label: "No session yet", short: "Not set", href: link({ session: "none" }) }] : []),
+            ],
+          },
+          {
+            label: "Training",
+            active: typeId ? String(typeId) : "",
+            options: [
+              { key: "", label: "All training", short: "Training", href: link({ type: undefined }) },
+              ...(types ?? []).map((t) => ({ key: String(t.id), label: t.name, href: link({ type: String(t.id) }) })),
+            ],
+          },
+        ]}
+      />
 
       {error ? (
         <Alert variant="destructive">

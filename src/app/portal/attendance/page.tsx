@@ -8,7 +8,7 @@ import { Panel, PortalTitle } from "../ui";
 export const metadata: Metadata = { title: "My attendance" };
 
 export default async function PortalAttendance({ searchParams }: PageProps<"/portal/attendance">) {
-  const [{ attendance }, sp] = await Promise.all([getPortalData(), searchParams]);
+  const [{ attendance, student }, sp] = await Promise.all([getPortalData(), searchParams]);
   const month = typeof sp.month === "string" && toMonthStart(sp.month) ? sp.month.slice(0, 7) : currentMonthKey();
   const row = attendance.find((a) => a.month.startsWith(month));
 
@@ -17,7 +17,7 @@ export default async function PortalAttendance({ searchParams }: PageProps<"/por
       <PortalTitle title="My attendance" subtitle="The academy marks this at training." action={<MonthPicker value={month} />} />
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel title={formatMonth(`${month}-01`)}>
-          <AttendanceCalendar month={month} marks={row?.marks ?? {}} today={todayISO()} />
+          <AttendanceCalendar month={month} marks={row?.marks ?? {}} today={todayISO()} session={student?.session ?? null} />
         </Panel>
         <div className="grid content-start gap-6">
           <Panel title={`Total for ${formatMonth(`${month}-01`)}`}>

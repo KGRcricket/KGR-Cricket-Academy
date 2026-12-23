@@ -9,7 +9,8 @@ import { AttendanceBadge, AttendanceIcon } from "@/components/attendance-view";
 import { StudentAvatar } from "@/components/student-avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ATTENDANCE_LABEL, isDay, shiftDay, type AttendanceStatus } from "@/lib/attendance";
+import { ATTENDANCE_LABEL, isDay, SESSION_LABEL, shiftDay, type AttendanceStatus } from "@/lib/attendance";
+import type { Session } from "@/lib/database.types";
 import { formatDayLong } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { saveAttendance } from "./actions";
@@ -48,12 +49,14 @@ const SELECTED: Record<AttendanceStatus, string> = {
 
 export function DaySheet({
   day,
+  session,
   today,
   canMark,
   types,
   students,
 }: {
   day: string;
+  session: Session;
   today: string;
   canMark: boolean;
   types: { id: number; name: string }[];
@@ -78,7 +81,7 @@ export function DaySheet({
   const open = (date: string) => {
     if (!isDay(date) || date > today || date === day) return;
     if (changed.length && !leaveAnyway()) return;
-    router.push(`/attendance?date=${date}`);
+    router.push(`/attendance?date=${date}&session=${session}`);
   };
 
   function save() {
@@ -86,6 +89,7 @@ export function DaySheet({
       try {
         const result = await saveAttendance(
           day,
+          session,
           changed.map((s) => ({ student_id: s.id, status: markOf(s) })),
         );
         if (!result.ok) {
@@ -128,9 +132,9 @@ export function DaySheet({
             ["Not marked", count(null), "border bg-card text-muted-foreground"],
           ] as const
         ).map(([label, value, tone]) => (
-          <div key={label} className={cn("flex flex-col-reverse justify-end rounded-xl px-4 py-3", tone)}>
-            <dt className="text-sm font-semibold sm:text-base">{label}</dt>
-            <dd className="text-3xl font-bold tabular-nums">{value}</dd>
+          <div key={label} className={cn("flex flex-col-reverse justify-end rounded-xl px-3 py-2 sm:px-4 sm:py-3", tone)}>
+            <dt className="text-sm font-semibold whitespace-nowrap sm:text-base">{label}</dt>
+            <dd className="text-2xl font-bold tabular-nums sm:text-3xl">{value}</dd>
           </div>
         ))}
       </dl>
@@ -206,7 +210,7 @@ export function DaySheet({
         </ul>
       ) : (
         <p className="rounded-xl border bg-card p-6 text-center text-base text-muted-foreground">
-          {students.length ? "No student matches." : "No students had joined by this day."}
+          {students.length ? "No student matches." : `No students in the ${SESSION_LABEL[session].toLowerCase()} session on this day.`}
         </p>
       )}
 

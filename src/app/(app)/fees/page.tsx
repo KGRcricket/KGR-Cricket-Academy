@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ImageIcon, ReceiptTextIcon } from "lucide-react";
+import { FilterBar } from "@/components/filter-bar";
 import { MonthPicker } from "@/components/month-picker";
 import { PageHeader } from "@/components/page-header";
 import { StatCard } from "@/components/stat-card";
@@ -104,17 +105,7 @@ export default async function FeesPage({ searchParams }: PageProps<"/fees">) {
         <StatCard label="Students paid" value={`${count("paid")} of ${live.length}`} hint={`${count("partial")} part paid · ${count("unpaid")} not paid`} />
       </div>
 
-      <div className="mb-4 flex flex-wrap gap-2">
-        {FILTERS.map((f) => (
-          <Link
-            key={f.key}
-            href={link({ status: f.key })}
-            className={buttonVariants({ variant: status === f.key ? "default" : "outline", size: "sm" })}
-          >
-            {f.label}
-          </Link>
-        ))}
-      </div>
+      <FilterBar filters={[{ label: "Show", active: status, options: FILTERS.map((f) => ({ ...f, href: link({ status: f.key }) })) }]} />
 
       {error ? (
         <Alert variant="destructive">

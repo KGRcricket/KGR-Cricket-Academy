@@ -8,16 +8,10 @@ import { ExportButtons } from "@/components/export-buttons";
 import { FeeStatusBadge } from "@/components/status-badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { VFeeRecord } from "@/lib/database.types";
-import { formatMoney, formatMonth, phoneForWhatsApp } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { RecordPaymentDialog } from "./fee-dialogs";
-
-function reminderLink(fee: VFeeRecord, academyName: string) {
-  const text =
-    `Namaste ${fee.guardian_name || ""}, this is a gentle reminder from ${academyName}. ` +
-    `The fee of ${formatMoney(fee.outstanding)} for ${fee.student_name} for ${formatMonth(fee.fee_month)} is pending. ` +
-    `Please pay at your earliest convenience. Kindly ignore if already paid. Thank you!`;
-  return `https://wa.me/${phoneForWhatsApp(fee.guardian_phone)}?text=${encodeURIComponent(text)}`;
-}
+import { feeReminderLink } from "./reminder";
 
 function buildColumns({
   canPay,
@@ -71,6 +65,7 @@ function buildColumns({
       cell: ({ row }) => {
         const f = row.original;
         const open = f.status === "unpaid" || f.status === "partial";
+        const reminder = feeReminderLink(f, academyName);
         return (
           <div className="flex items-center gap-2 @max-4xl/list:flex-wrap @4xl/list:justify-end">
             {canPay && open && Number(f.outstanding) > 0 ? (
@@ -83,9 +78,9 @@ function buildColumns({
             <Link href={`/fees/${f.id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
               Details
             </Link>
-            {open && f.guardian_phone ? (
+            {reminder ? (
               <a
-                href={reminderLink(f, academyName)}
+                href={reminder}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={buttonVariants({ variant: "outline", size: "sm" })}
@@ -122,6 +117,24 @@ export function FeesTable({
       data={fees}
       searchPlaceholder="Search by name or ID"
       emptyMessage="No students in this list."
+      listItem={(f) => {
+        const due = f.status !== "void" && Number(f.outstanding) > 0;
+        return {
+          href: `/fees/${f.id}`,
+          content: (
+            <>
+              <span className="min-w-0 flex-1">
+                <span className="line-clamp-2 text-base leading-tight font-semibold wrap-anywhere">{f.student_name}</span>
+                <span className="block text-sm text-muted-foreground">{f.student_code}</span>
+              </span>
+              <span className="grid shrink-0 justify-items-end gap-1">
+                <span className={cn("text-base font-semibold tabular-nums", due && "text-red-700")}>{due ? `${formatMoney(f.outstanding)} due` : formatMoney(f.payable)}</span>
+                <FeeStatusBadge status={f.status} />
+              </span>
+            </>
+          ),
+        };
+      }}
       rowClassName={(f) => (f.status === "void" ? "opacity-60" : undefined)}
       toolbar={
         <ExportButtons

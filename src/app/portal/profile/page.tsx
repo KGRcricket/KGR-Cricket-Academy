@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { KeyRoundIcon, LogOutIcon, ShirtIcon } from "lucide-react";
 import { StudentPhotoButton } from "@/components/photo-editor";
 import { ThemeSwitch } from "@/components/theme-switch";
+import { sessionLabel } from "@/lib/attendance";
 import { formatDate, formatMoney } from "@/lib/format";
 import { loginIdFromEmail } from "../../(app)/students/student-login";
 import { signOut } from "../../login/actions";
@@ -44,6 +45,7 @@ export default async function PortalProfile() {
           <dl className="divide-y">
             <Row label="Student ID" value={<span className="font-mono">{student.student_code}</span>} />
             <Row label="Training type" value={student.training_type} />
+            <Row label="Session" value={student.session ? sessionLabel(student.session) : null} />
             <Row label="Monthly fee" value={formatMoney(student.monthly_fee)} />
             <Row label="Joined" value={formatDate(student.join_date)} />
             <Row label="Date of birth" value={student.date_of_birth ? formatDate(student.date_of_birth) : null} />

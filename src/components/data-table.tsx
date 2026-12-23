@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
   flexRender,
   getCoreRowModel,
@@ -33,7 +34,7 @@ declare module "@tanstack/react-table" {
 /**
  * Searchable, sortable, paginated table (TanStack Table v8). Where the list has less
  * than 56rem of room (phones, tablets) each row is shown as a card (same markup,
- * restyled), so nobody has to scroll sideways.
+ * restyled) or, with `listItem`, as a short row, so nobody has to scroll sideways.
  * Column definitions must be created in a client component.
  */
 export function DataTable<T>({
@@ -44,7 +45,7 @@ export function DataTable<T>({
   pageSize = 25,
   toolbar,
   rowClassName,
-  openByCard = false,
+  listItem,
 }: {
   columns: ColumnDef<T, unknown>[];
   data: T[];
@@ -53,8 +54,8 @@ export function DataTable<T>({
   pageSize?: number;
   toolbar?: React.ReactNode;
   rowClassName?: (row: T) => string | undefined;
-  /** On a card, tapping anywhere opens the link in the card's heading. Other links and buttons keep working. */
-  openByCard?: boolean;
+  /** On small screens, show one short row per item instead of a card. Tapping it opens the page with the full details. */
+  listItem?: (row: T) => { href: string; content: React.ReactNode };
 }) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
@@ -79,7 +80,7 @@ export function DataTable<T>({
   return (
     <div className="@container/list grid min-w-0 gap-3">
       {searchPlaceholder !== false || toolbar ? (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 @max-4xl/list:contents">
           {searchPlaceholder !== false ? (
             <div className="relative w-full sm:w-80">
               <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground" />
@@ -92,11 +93,27 @@ export function DataTable<T>({
               />
             </div>
           ) : null}
-          {toolbar ? <div className="flex flex-wrap items-center gap-2 sm:ml-auto">{toolbar}</div> : null}
+          {toolbar ? <div className="flex flex-wrap items-center gap-2 @max-4xl/list:order-last @4xl/list:ml-auto">{toolbar}</div> : null}
         </div>
       ) : null}
 
-      <div className="@4xl/list:overflow-x-auto @4xl/list:rounded-xl @4xl/list:border @4xl/list:bg-card">
+      {listItem && rows.length ? (
+        <ul className="divide-y overflow-hidden rounded-xl border bg-card @4xl/list:hidden">
+          {rows.map((row) => {
+            const item = listItem(row.original);
+            return (
+              <li key={row.id} className={rowClassName?.(row.original)}>
+                <Link href={item.href} className="flex min-h-17 items-center gap-3 px-3 py-2.5 outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset active:bg-muted sm:px-4">
+                  {item.content}
+                  <ChevronRightIcon className="-mr-1 size-5 shrink-0 text-muted-foreground" />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+
+      <div className={cn("@4xl/list:overflow-x-auto @4xl/list:rounded-xl @4xl/list:border @4xl/list:bg-card", listItem && rows.length && "@max-4xl/list:hidden")}>
         <Table className="@max-4xl/list:block">
           <TableHeader className="@max-4xl/list:hidden">
             {table.getHeaderGroups().map((hg) => (
@@ -123,7 +140,7 @@ export function DataTable<T>({
           <TableBody className="@max-4xl/list:grid @max-4xl/list:gap-3 @max-2xl/list:grid-cols-1 @2xl/list:@max-4xl/list:grid-cols-2">
             {rows.length ? (
               rows.map((row) => (
-                <TableRow key={row.id} className={cn("@max-4xl/list:flex @max-4xl/list:flex-col @max-4xl/list:rounded-xl @max-4xl/list:border! @max-4xl/list:bg-card @max-4xl/list:p-4", openByCard && "@max-4xl/list:relative @max-4xl/list:active:bg-muted", rowClassName?.(row.original))}>
+                <TableRow key={row.id} className={cn("@max-4xl/list:flex @max-4xl/list:flex-col @max-4xl/list:rounded-xl @max-4xl/list:border! @max-4xl/list:bg-card @max-4xl/list:p-4", rowClassName?.(row.original))}>
                   {row.getVisibleCells().map((cell) => (
                     <TableCell
                       key={cell.id}
@@ -132,10 +149,6 @@ export function DataTable<T>({
                         // Links get a finger-sized area on phones without moving anything.
                         "px-3 py-3 @max-4xl/list:wrap-anywhere @max-4xl/list:px-0 @max-4xl/list:whitespace-normal @max-4xl/list:empty:hidden",
                         (cell.column.columnDef.meta?.wrap || cell.column.columnDef.meta?.cardTitle) && "@4xl/list:min-w-32 @4xl/list:whitespace-normal",
-                        openByCard &&
-                          (cell.column.columnDef.meta?.cardTitle
-                            ? "@max-4xl/list:[&>a]:after:absolute @max-4xl/list:[&>a]:after:inset-0 @max-4xl/list:[&>a]:after:rounded-xl"
-                            : "@max-4xl/list:[&_:is(a,button)]:relative @max-4xl/list:[&_:is(a,button)]:z-10"),
                         cell.column.columnDef.meta?.cardTitle
                           ? "@max-4xl/list:order-first @max-4xl/list:pt-0 @max-4xl/list:text-lg"
                           : cell.column.columnDef.header

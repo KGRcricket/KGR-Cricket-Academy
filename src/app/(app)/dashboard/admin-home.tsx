@@ -3,6 +3,8 @@ import { MonthPicker } from "@/components/month-picker";
 import { PageHeader } from "@/components/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SESSION_LABEL, SESSIONS } from "@/lib/attendance";
+import type { DayCounts } from "@/lib/attendance-data";
 import type { AuditLogRow, DashboardSummary, Json, VDiscount, VPayment } from "@/lib/database.types";
 import { formatDate, formatDayLong, formatMoney, formatMonth } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -10,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { TABLES } from "../audit/labels";
 import { DecideDiscountDialog } from "../discounts/discount-dialogs";
 import { discountValueLabel, monthRangeLabel } from "../discounts/format";
-import { AllClear, attendanceNote, FeesCard, FeesNotCreated, Figure, LowStock, n, OwesMost, plural, receivedPercent, Totals, totalsBy, type DayCounts, type Debtor } from "./parts";
+import { AllClear, attendanceNote, FeesCard, FeesNotCreated, Figure, LowStock, n, OwesMost, plural, receivedPercent, Totals, totalsBy, type Debtor } from "./parts";
 
 /** What an activity entry was about, in a few words: a name, a receipt number, an amount. */
 function subject(data: Json | null) {
@@ -129,10 +131,14 @@ export async function AdminHome({
               <CardTitle>Attendance today</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-wrap items-center justify-between gap-3">
-              <p>
-                <span className="block text-2xl font-bold tabular-nums">{attendance?.present ?? 0} present</span>
-                <span className="text-base text-muted-foreground">{attendanceNote(attendance, n(s.active_students))}</span>
-              </p>
+              <dl className="grid gap-1.5">
+                {SESSIONS.map((s) => (
+                  <div key={s} className="flex flex-wrap items-baseline gap-x-3">
+                    <dt className="w-20 text-lg font-bold">{SESSION_LABEL[s]}</dt>
+                    <dd className="text-base text-muted-foreground tabular-nums">{attendanceNote(attendance?.[s])}</dd>
+                  </div>
+                ))}
+              </dl>
               <Link href="/attendance" className={buttonVariants({ variant: "outline" })}>
                 Open attendance
               </Link>

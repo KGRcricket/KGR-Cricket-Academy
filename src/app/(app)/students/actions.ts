@@ -19,6 +19,7 @@ function toRow(d: z.infer<typeof studentSchema>) {
     email: d.email ?? null,
     address: d.address ?? null,
     training_type_id: d.training_type_id,
+    session: d.session,
     fee_override: d.fee_override ?? null,
     join_date: d.join_date,
     status: d.status,

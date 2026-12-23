@@ -50,6 +50,10 @@ export type TrainingTypeRow = {
   updated_at: Timestamp;
 };
 
+/** Training sessions. A student is in one of them or in both; attendance is marked for each. */
+export type Session = "morning" | "evening";
+export type StudentSession = Session | "both";
+
 export type StudentRow = {
   id: string;
   student_code: string;
@@ -61,6 +65,8 @@ export type StudentRow = {
   email: string | null;
   address: string | null;
   training_type_id: number;
+  /** Empty until someone chooses one. */
+  session: StudentSession | null;
   fee_override: number | null;
   join_date: DateStr;
   status: StudentStatus;
@@ -172,7 +178,7 @@ export type AuditLogRow = {
 
 export type StudentPhotoRow = { student_id: string; /** Base64 JPEG. */ image: string; updated_at: Timestamp };
 
-export type AttendanceRow = { student_id: string; day: DateStr; status: "present" | "absent"; updated_at: Timestamp };
+export type AttendanceRow = { student_id: string; day: DateStr; session: Session; status: "present" | "absent"; updated_at: Timestamp };
 
 export type PaymentProofRow = {
   id: string;
@@ -212,6 +218,8 @@ export type VAttendanceMonth = {
   absent: number;
   /** Day of the month → mark. */
   marks: Record<string, "present" | "absent">;
+  /** One row per session. */
+  session: Session;
 };
 
 export type VStudent = StudentRow & {
@@ -301,7 +309,7 @@ export type Database = {
       stock_items: Table<StockItemRow, "name", "id" | "sku" | "created_by" | "created_at" | "updated_at">;
       stock_transactions: Table<StockTransactionRow, "item_id" | "txn_type" | "qty_change">;
       student_photos: Table<StudentPhotoRow, "student_id" | "image">;
-      attendance: Table<AttendanceRow, "student_id" | "day" | "status">;
+      attendance: Table<AttendanceRow, "student_id" | "day" | "session" | "status">;
       payment_proofs: Table<PaymentProofRow, "fee_record_id" | "amount" | "paid_on" | "reference" | "image">;
       audit_log: Table<AuditLogRow, "table_name" | "action", "id">;
     };
@@ -325,7 +333,7 @@ export type Database = {
       set_student_login_active: { Args: { p_student_id: string; p_active: boolean }; Returns: undefined };
       set_student_photo: { Args: { p_student_id: string; p_image: string }; Returns: undefined };
       remove_student_photo: { Args: { p_student_id: string }; Returns: undefined };
-      save_attendance: { Args: { p_day: DateStr; p_marks: Json }; Returns: number };
+      save_attendance: { Args: { p_day: DateStr; p_session: Session; p_marks: Json }; Returns: number };
       create_fee_record: {
         Args: { p_student_id: string; p_fee_month: DateStr; p_base_fee?: number | null; p_notes?: string | null };
         Returns: FeeRecordRow;

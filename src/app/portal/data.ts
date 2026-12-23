@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { requireStudent } from "@/lib/auth";
+import { joinSessions } from "@/lib/attendance";
 import { BRAND_NAME } from "@/lib/brand";
 import { loadPhotoUrls } from "@/lib/photos";
 import { createClient } from "@/lib/supabase/server";
@@ -36,7 +37,7 @@ export const getPortalData = cache(async () => {
     discounts: discounts ?? [],
     kit: kit ?? [],
     /** One row per month, newest first. */
-    attendance: attendance ?? [],
+    attendance: joinSessions(attendance ?? []),
     /** Payment screenshots sent, newest first. */
     proofs: proofs ?? [],
     academyName: settings?.academy_name ?? BRAND_NAME,

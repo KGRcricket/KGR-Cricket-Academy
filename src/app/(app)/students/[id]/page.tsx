@@ -15,6 +15,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ActionFormButton } from "@/components/form/action-form-button";
+import { joinSessions, sessionLabel } from "@/lib/attendance";
 import { hasRole, requireRole } from "@/lib/auth";
 import { BRAND_NAME } from "@/lib/brand";
 import {
@@ -46,7 +47,7 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
   const sp = await searchParams;
 
   const supabase = await createClient();
-  const [{ data: student }, { data: fees }, { data: payments }, { data: discounts }, { data: stock }, { data: items }, { data: login }, photos, { data: attendance }] = await Promise.all([
+  const [{ data: student }, { data: fees }, { data: payments }, { data: discounts }, { data: stock }, { data: items }, { data: login }, photos, { data: marks }] = await Promise.all([
     supabase.from("v_students").select("*").eq("id", id).maybeSingle(),
     supabase.from("v_fee_records").select("*").eq("student_id", id).order("fee_month", { ascending: false }),
     supabase.from("v_payments").select("*").eq("student_id", id).order("paid_on", { ascending: false }).limit(50),
@@ -57,14 +58,15 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
       : Promise.resolve({ data: [] as { id: string; name: string; unit: string; balance: number; sale_price: number | null; cost_price: number | null }[] }),
     supabase.from("profiles").select("active, email").eq("student_id", id).maybeSingle(),
     loadPhotoUrls(id),
-    supabase.from("v_attendance_months").select("*").eq("student_id", id).order("month", { ascending: false }).limit(7),
+    supabase.from("v_attendance_months").select("*").eq("student_id", id).order("month", { ascending: false }).limit(14),
   ]);
   if (!student) notFound();
 
   const photo = photos.get(id) ?? null;
   const today = todayISO();
   const month = currentMonthKey();
-  const thisMonth = attendance?.find((a) => a.month.startsWith(month));
+  const attendance = joinSessions(marks ?? []).slice(0, 7);
+  const thisMonth = attendance.find((a) => a.month.startsWith(month));
   const self = [{ id: student.id, label: `${student.full_name} (${student.student_code})` }];
   const liveFees = (fees ?? []).filter((f) => f.status !== "void");
   const totalPaid = liveFees.reduce((s, f) => s + Number(f.amount_paid), 0);
@@ -114,7 +116,7 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
         }
         description={
           <span className="flex flex-wrap items-center gap-2">
-            <span>{student.student_code}</span>·<span>{student.training_type}</span>·<StudentStatusBadge status={student.status} />
+            <span>{student.student_code}</span>·<span>{student.training_type}</span>·<span>{sessionLabel(student.session)}</span>·<StudentStatusBadge status={student.status} />
           </span>
         }
         actions={
@@ -360,10 +362,10 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
             </Link>
           </CardHeader>
           <CardContent className="grid gap-x-10 gap-y-6 lg:grid-cols-2">
-            <AttendanceCalendar month={month} marks={thisMonth?.marks ?? {}} today={today} />
+            <AttendanceCalendar month={month} marks={thisMonth?.marks ?? {}} today={today} session={student.session} />
             <div className="grid content-start gap-6">
               <AttendanceTotal present={thisMonth?.present ?? 0} absent={thisMonth?.absent ?? 0} />
-              {attendance?.length ? (
+              {attendance.length ? (
                 <div>
                   <h3 className="text-base font-semibold">Month by month</h3>
                   <AttendanceMonths rows={attendance} />

@@ -56,6 +56,8 @@ Light theme only.
 ## Attendance
 
 - Present is green with a tick, absent is red with a cross, always with the word (or P / A in the register, with a key above it).
+- There are two sessions, Morning and Evening. A student is in one or both, and each session is marked on its own. The session switch comes first on
+  every attendance page; Morning opens until 2 pm, then Evening. In a calendar for both sessions, left is morning and right is evening.
 - "Not marked" is grey: it means nobody marked that day, not that the student was absent.
 - Marks are saved together with one button. The bar at the bottom shows how many are not saved yet.
 
@@ -72,10 +74,12 @@ Light theme only.
 - Cards side by side keep their own height when their content differs a lot; no stretched, empty cards.
 - Light and dark both come from the tokens in `globals.css`; dark follows the device unless changed with `ThemeSwitch`. Use tokens or the
   red / emerald / amber shades already there (they change with the mode), never fixed white or grey. Receipts stay white (`paper`).
-- Inner pages start with a Back button that names where it goes (`BackLink`). On list cards, tapping anywhere opens the item.
+- Inner pages start with a Back button that names where it goes (`BackLink`).
 - Every save, update or cancel ends with a toast that names what changed ("Batting Gloves updated."). If the action opens another page, use `FlashMessage`.
 - Loading pages show `LogoLoader` (the logo flipping), not grey boxes.
 - Lists use `DataTable`. Where the list has under 56rem of room (phones, tablets) each row becomes a card; mark its heading column with `meta: { cardTitle: true }`.
+  Lists people open all day (Students, Fees) use `listItem` instead: one short row with the name, ID and what is due. Tapping it opens the full details.
+- On phones the list comes before the download buttons, and `FilterBar` turns filter buttons into small menus.
 - Keep lists to about five columns. Put second-level facts under the main one, or on the detail page. Downloads keep every column.
 - One filled (blue) button per area: the thing people most often came to do.
 - No emoji as icons. Icon-only buttons only where the meaning is universal (close, previous, next).

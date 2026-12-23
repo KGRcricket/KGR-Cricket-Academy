@@ -2,10 +2,12 @@ import Link from "next/link";
 import { FileSpreadsheetIcon } from "lucide-react";
 import { MonthPicker } from "@/components/month-picker";
 import { PageHeader } from "@/components/page-header";
+import { currentSession, SESSION_LABEL } from "@/lib/attendance";
+import type { DayCounts } from "@/lib/attendance-data";
 import type { DashboardSummary } from "@/lib/database.types";
 import { formatMoney, formatMonth } from "@/lib/format";
 import { REPORTS } from "../reports/list";
-import { attendanceNote, FeesCard, FeesNotCreated, Figure, n, OwesMost, receivedPercent, type DayCounts, type Debtor } from "./parts";
+import { attendanceNote, FeesCard, FeesNotCreated, Figure, n, OwesMost, receivedPercent, type Debtor } from "./parts";
 
 /** View only: the numbers and the reports behind them. Nothing here changes anything. */
 export function ViewerHome({
@@ -21,6 +23,7 @@ export function ViewerHome({
   debtors: Debtor[];
   attendance: DayCounts;
 }) {
+  const time = currentSession();
   const monthName = formatMonth(`${month}-01`);
   return (
     <>
@@ -45,9 +48,9 @@ export function ViewerHome({
         />
         <Figure
           href="/attendance"
-          label="Attendance today"
-          value={`${attendance?.present ?? 0} present`}
-          note={attendanceNote(attendance, n(s.active_students))}
+          label={`${SESSION_LABEL[time]} session today`}
+          value={`${attendance?.[time].present ?? 0} present`}
+          note={attendance?.[time].present ? `${attendance[time].absent} absent, ${attendance[time].notMarked} not marked` : attendanceNote(attendance?.[time])}
         />
         <Figure
           href="/students"

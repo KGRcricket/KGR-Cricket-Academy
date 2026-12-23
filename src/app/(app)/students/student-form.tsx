@@ -46,6 +46,16 @@ export function StudentForm({
             ))}
           </NativeSelect>
         </Field>
+        <Field name="session" label="Session" required>
+          <NativeSelect id="session" name="session" className="w-full" defaultValue={student?.session ?? ""} required>
+            <NativeSelectOption value="" disabled>
+              Choose…
+            </NativeSelectOption>
+            <NativeSelectOption value="morning">Morning</NativeSelectOption>
+            <NativeSelectOption value="evening">Evening</NativeSelectOption>
+            <NativeSelectOption value="both">Both (morning and evening)</NativeSelectOption>
+          </NativeSelect>
+        </Field>
         <Field name="fee_override" label="Different monthly fee (₹)" hint="Leave blank for the normal fee.">
           <Input id="fee_override" name="fee_override" type="number" min={0} step="0.01" inputMode="decimal" defaultValue={student?.fee_override ?? ""} />
         </Field>

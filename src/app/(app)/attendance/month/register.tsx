@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ExportButtons, type ExportColumn } from "@/components/export-buttons";
 import { ATTENDANCE_LABEL, dayOfMonth, daysInMonth, weekday, WEEKDAYS, type AttendanceStatus } from "@/lib/attendance";
+import type { Session } from "@/lib/database.types";
 import { cn } from "@/lib/utils";
 
 export type RegisterRow = {
@@ -20,7 +21,7 @@ const LETTER: Record<AttendanceStatus, string> = { present: "P", absent: "A" };
 const TONE: Record<AttendanceStatus, string> = { present: "bg-emerald-100 text-emerald-900", absent: "bg-red-100 text-red-900" };
 
 /** Totals come first, so they are on screen on a phone too; the days scroll sideways. */
-export function Register({ month, rows, lastDay, filters }: { month: string; rows: RegisterRow[]; lastDay: number; filters: React.ReactNode }) {
+export function Register({ month, session, rows, lastDay, filters }: { month: string; session: Session; rows: RegisterRow[]; lastDay: number; filters: React.ReactNode }) {
   const days = Array.from({ length: daysInMonth(month) }, (_, i) => i + 1);
 
   const sheet = rows.map((r) => ({
@@ -53,7 +54,7 @@ export function Register({ month, rows, lastDay, filters }: { month: string; row
             <span className={cn("ml-2 grid size-8 place-items-center rounded-md font-bold", TONE.absent)}>A</span> Absent
           </p>
         </div>
-        <ExportButtons rows={sheet} columns={columns} filename={`attendance-${month}`} sheetName={`Attendance ${month}`} />
+        <ExportButtons rows={sheet} columns={columns} filename={`attendance-${month}-${session}`} sheetName={`Attendance ${month} ${session}`} />
       </div>
 
       {rows.length ? (
@@ -78,7 +79,7 @@ export function Register({ month, rows, lastDay, filters }: { month: string; row
                   return (
                     <th key={d} scope="col" className={cn(head, "min-w-10 px-0.5")}>
                       {d <= lastDay ? (
-                        <Link href={`/attendance?date=${date}`} aria-label={`Open ${date}`} className="block rounded-md py-1 hover:bg-muted">
+                        <Link href={`/attendance?date=${date}&session=${session}`} aria-label={`Open ${date}`} className="block rounded-md py-1 hover:bg-muted">
                           {label}
                         </Link>
                       ) : (
@@ -122,7 +123,7 @@ export function Register({ month, rows, lastDay, filters }: { month: string; row
           </table>
         </div>
       ) : (
-        <p className="rounded-xl border bg-card p-6 text-center text-base text-muted-foreground">No students in this month.</p>
+        <p className="rounded-xl border bg-card p-6 text-center text-base text-muted-foreground">No students in this session this month.</p>
       )}
     </>
   );

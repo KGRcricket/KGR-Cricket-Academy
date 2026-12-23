@@ -5,10 +5,12 @@ import { loadFinderStudents } from "@/components/shell/finder-data";
 import { StudentFinder } from "@/components/shell/student-finder";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SESSION_LABEL, SESSIONS } from "@/lib/attendance";
+import type { DayCounts } from "@/lib/attendance-data";
 import type { DashboardSummary, VPayment } from "@/lib/database.types";
 import { formatDayLong, formatMoney, formatMonth, greeting, PAYMENT_MODE_LABEL } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { attendanceNote, FeesNotCreated, LowStock, n, plural, Totals, totalsBy, type DayCounts } from "./parts";
+import { attendanceNote, FeesNotCreated, LowStock, n, plural, Totals, totalsBy } from "./parts";
 
 const TASKS = [
   { href: "/students/new", label: "Add a student", icon: UserPlusIcon },
@@ -59,8 +61,11 @@ export async function StaffHome({
           <span>
             <span className="block text-base leading-tight font-semibold">Mark attendance</span>
             <span className="block text-sm">
-              {attendance?.present ? `${attendance.present} present, ` : ""}
-              {attendance?.present ? attendanceNote(attendance, n(s.active_students)) : `Today: ${attendanceNote(attendance, n(s.active_students)).toLowerCase()}`}
+              {SESSIONS.map((s) => (
+                <span key={s} className="block">
+                  {SESSION_LABEL[s]}: {attendanceNote(attendance?.[s]).toLowerCase()}
+                </span>
+              ))}
             </span>
           </span>
         </Link>
