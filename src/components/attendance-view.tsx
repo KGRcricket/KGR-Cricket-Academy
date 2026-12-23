@@ -40,7 +40,7 @@ export function AttendanceCalendar({ month, marks, today }: { month: string; mar
               style={d === 1 ? { gridColumnStart: weekday(date) + 1 } : undefined}
               className={cn(
                 "grid min-h-13 content-center justify-items-center rounded-lg text-base font-semibold tabular-nums",
-                status ? TONE[status] : date > today ? "text-muted-foreground/70" : "bg-muted/60 text-muted-foreground",
+                status ? TONE[status] : date > today ? "text-muted-foreground" : "bg-muted/60 text-muted-foreground",
                 date === today && "ring-2 ring-primary",
               )}
             >

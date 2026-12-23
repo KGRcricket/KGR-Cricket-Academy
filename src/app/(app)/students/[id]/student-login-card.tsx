@@ -32,7 +32,7 @@ export function StudentLoginCard({
           Student login
           {login ? (
             login.active ? (
-              <Badge className="border-transparent bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">On</Badge>
+              <Badge className="border-transparent bg-emerald-100 text-emerald-800">On</Badge>
             ) : (
               <Badge variant="outline">Switched off</Badge>
             )

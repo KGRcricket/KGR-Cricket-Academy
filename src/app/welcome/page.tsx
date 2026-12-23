@@ -203,7 +203,7 @@ function PhonePreview() {
           <BrandMark className="h-9" /> {BRAND_NAME}
         </div>
         <div className="grid gap-3 p-4 text-sm">
-          <div className="rounded-2xl bg-primary p-4 text-white">
+          <div className="rounded-2xl bg-[#1b46a8] p-4 text-white">
             <p className="flex items-center gap-2 text-lg font-bold">
               <CheckCircle2Icon className="size-5" /> All paid up!
             </p>

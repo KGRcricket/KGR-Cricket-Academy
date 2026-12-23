@@ -46,10 +46,8 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
   const sp = await searchParams;
 
   const supabase = await createClient();
-  const { data: student } = await supabase.from("v_students").select("*").eq("id", id).maybeSingle();
-  if (!student) notFound();
-
-  const [{ data: fees }, { data: payments }, { data: discounts }, { data: stock }, { data: items }, { data: login }, photos, { data: attendance }] = await Promise.all([
+  const [{ data: student }, { data: fees }, { data: payments }, { data: discounts }, { data: stock }, { data: items }, { data: login }, photos, { data: attendance }] = await Promise.all([
+    supabase.from("v_students").select("*").eq("id", id).maybeSingle(),
     supabase.from("v_fee_records").select("*").eq("student_id", id).order("fee_month", { ascending: false }),
     supabase.from("v_payments").select("*").eq("student_id", id).order("paid_on", { ascending: false }).limit(50),
     supabase.from("v_discounts").select("*").eq("student_id", id).order("requested_at", { ascending: false }),
@@ -61,6 +59,7 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
     loadPhotoUrls(id),
     supabase.from("v_attendance_months").select("*").eq("student_id", id).order("month", { ascending: false }).limit(7),
   ]);
+  if (!student) notFound();
 
   const photo = photos.get(id) ?? null;
   const today = todayISO();
@@ -195,7 +194,7 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
                 </>
               ) : null}
               <dt className="text-muted-foreground">Consent</dt>
-              <dd>{student.guardian_consent ? "Recorded" : <span className="text-amber-700 dark:text-amber-400">Not recorded</span>}</dd>
+              <dd>{student.guardian_consent ? "Recorded" : <span className="text-amber-700">Not recorded</span>}</dd>
               {student.notes ? (
                 <>
                   <dt className="text-muted-foreground">Notes</dt>

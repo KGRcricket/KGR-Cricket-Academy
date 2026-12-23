@@ -67,6 +67,8 @@ Light theme only.
 ## Layout
 
 - Phone: the role's everyday pages in a bottom bar, the rest under "More". Students is always in the bar.
+- Light and dark both come from the tokens in `globals.css`; dark follows the device unless changed with `ThemeSwitch`. Use tokens or the
+  red / emerald / amber shades already there (they change with the mode), never fixed white or grey. Receipts stay white (`paper`).
 - Inner pages start with a Back button that names where it goes (`BackLink`). On list cards, tapping anywhere opens the item.
 - Every save, update or cancel ends with a toast that names what changed ("Batting Gloves updated."). If the action opens another page, use `FlashMessage`.
 - Loading pages show `LogoLoader` (the logo flipping), not grey boxes.

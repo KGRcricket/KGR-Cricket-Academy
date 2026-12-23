@@ -6,6 +6,7 @@ import { EyeIcon, IndianRupeeIcon, LogOutIcon, SearchIcon } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
 import { initials } from "@/lib/format";
+import { ThemeSwitch } from "@/components/theme-switch";
 import { cn } from "@/lib/utils";
 import { FindStudentDialog } from "./find-student-dialog";
 import { isActive, MENU, TABS } from "./menu";
@@ -88,6 +89,7 @@ export function DeskShell({ children, ...props }: ShellProps) {
           )}
 
           <div className="ml-auto hidden items-center gap-1 md:flex">
+            <ThemeSwitch iconsOnly className="mr-2 max-xl:hidden" />
             <Link
               href="/account"
               className="flex min-h-11 items-center gap-3 rounded-lg px-2 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"

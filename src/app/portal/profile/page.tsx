@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { KeyRoundIcon, LogOutIcon, ShirtIcon } from "lucide-react";
 import { StudentPhotoButton } from "@/components/photo-editor";
+import { ThemeSwitch } from "@/components/theme-switch";
 import { formatDate, formatMoney } from "@/lib/format";
 import { loginIdFromEmail } from "../../(app)/students/student-login";
 import { signOut } from "../../login/actions";
@@ -58,6 +59,11 @@ export default async function PortalProfile() {
             <Row label="Address" value={student.address} />
           </dl>
           <p className="mt-2 text-xs text-muted-foreground">Something wrong? Please tell the academy office to update it.</p>
+        </Panel>
+
+        <Panel title="Light or dark mode" className="md:col-span-2">
+          <ThemeSwitch className="max-w-md" />
+          <p className="mt-2 text-sm text-muted-foreground">Auto uses the same setting as your phone or computer.</p>
         </Panel>
 
         <Panel title="Login & security" className="md:col-span-2">

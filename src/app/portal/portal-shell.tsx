@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { CalendarCheckIcon, HomeIcon, IndianRupeeIcon, LogOutIcon, ReceiptTextIcon, ShirtIcon, UserRoundIcon } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
 import { StudentAvatar } from "@/components/student-avatar";
+import { ThemeSwitch } from "@/components/theme-switch";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -47,7 +48,7 @@ export function PortalShell({
 
   return (
     <div className="min-h-dvh">
-      <header className="sticky top-0 z-40 bg-primary text-primary-foreground print:hidden">
+      <header className="sticky top-0 z-40 bg-[var(--portal-bar)] text-white print:hidden">
         <div className={cn("mx-auto flex max-w-[120rem] items-center gap-4 py-2 md:h-20 md:py-0", side)}>
           <Link href="/portal" className="flex min-w-0 flex-1 items-center gap-3 lg:flex-none">
             <BrandMark className="h-12" />
@@ -81,8 +82,9 @@ export function PortalShell({
             aria-label="My profile"
             className="shrink-0 rounded-full md:hidden"
           >
-            <StudentAvatar name={studentName} photo={photo} className="bg-white text-primary ring-2 ring-white" />
+            <StudentAvatar name={studentName} photo={photo} className="bg-white text-navy ring-2 ring-white" />
           </Link>
+          <ThemeSwitch iconsOnly className="hidden shrink-0 xl:grid" />
           <form action={signOut} className="hidden shrink-0 md:block">
             <button type="submit" className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-base font-semibold text-white/90 hover:bg-white/10 hover:text-white">
               <LogOutIcon className="size-5" /> Sign out

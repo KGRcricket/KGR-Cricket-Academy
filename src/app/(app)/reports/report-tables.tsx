@@ -44,7 +44,7 @@ const feeColumns: ColumnDef<VFeeRecord, unknown>[] = [
     header: "Due",
     cell: ({ row }) =>
       right(
-        <span className={row.original.status !== "void" && row.original.outstanding > 0 ? "font-medium text-red-700 dark:text-red-400" : ""}>
+        <span className={row.original.status !== "void" && row.original.outstanding > 0 ? "font-medium text-red-700" : ""}>
           {row.original.status === "void" ? "—" : formatMoney(row.original.outstanding)}
         </span>,
       ),
@@ -137,7 +137,7 @@ const dueStudentColumns: ColumnDef<DueStudent, unknown>[] = [
   {
     accessorKey: "outstanding",
     header: "Total due",
-    cell: ({ getValue }) => right(<span className="font-medium text-red-700 dark:text-red-400">{money(getValue())}</span>),
+    cell: ({ getValue }) => right(<span className="font-medium text-red-700">{money(getValue())}</span>),
   },
   { accessorKey: "status", header: "Status", cell: ({ row }) => <StudentStatusBadge status={row.original.status} /> },
 ];
@@ -189,7 +189,7 @@ const dueMonthColumns: ColumnDef<VFeeRecord, unknown>[] = [
   {
     accessorKey: "outstanding",
     header: "Due",
-    cell: ({ getValue }) => right(<span className="font-medium text-red-700 dark:text-red-400">{money(getValue())}</span>),
+    cell: ({ getValue }) => right(<span className="font-medium text-red-700">{money(getValue())}</span>),
   },
   { accessorKey: "due_date", header: "Due date", cell: ({ getValue }) => formatDate(getValue() as string | null) },
   { accessorKey: "status", header: "Status", cell: ({ row }) => <FeeStatusBadge status={row.original.status} /> },
@@ -363,7 +363,7 @@ const stockColumns: ColumnDef<StockBalanceRow, unknown>[] = [
     header: "In stock",
     cell: ({ row }) =>
       right(
-        <span className={row.original.is_low_stock && row.original.active ? "font-medium text-red-700 dark:text-red-400" : ""}>
+        <span className={row.original.is_low_stock && row.original.active ? "font-medium text-red-700" : ""}>
           {row.original.balance} {row.original.unit}
         </span>,
       ),
@@ -380,7 +380,7 @@ const stockColumns: ColumnDef<StockBalanceRow, unknown>[] = [
       !row.original.active ? (
         <span className="text-muted-foreground">Inactive</span>
       ) : row.original.is_low_stock ? (
-        <span className="font-medium text-red-700 dark:text-red-400">Low</span>
+        <span className="font-medium text-red-700">Low</span>
       ) : (
         "OK"
       ),
@@ -444,7 +444,7 @@ const movementColumns: ColumnDef<VStockTransaction, unknown>[] = [
     header: "Qty",
     cell: ({ row }) =>
       right(
-        <span className={row.original.qty_change < 0 ? "text-red-700 dark:text-red-400" : "text-emerald-700 dark:text-emerald-400"}>
+        <span className={row.original.qty_change < 0 ? "text-red-700" : "text-emerald-700"}>
           {row.original.qty_change > 0 ? "+" : ""}
           {row.original.qty_change} {row.original.unit}
         </span>,

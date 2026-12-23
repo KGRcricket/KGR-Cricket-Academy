@@ -20,9 +20,9 @@ export type AuditEntry = {
 };
 
 const ACTION_TONE: Record<string, string> = {
-  INSERT: "text-emerald-700 dark:text-emerald-400",
+  INSERT: "text-emerald-700",
   UPDATE: "text-sky-700 dark:text-sky-400",
-  DELETE: "text-red-700 dark:text-red-400",
+  DELETE: "text-red-700",
 };
 
 function Details({ entry }: { entry: AuditEntry }) {

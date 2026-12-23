@@ -4,7 +4,9 @@ import { useEffect, useRef } from "react";
 
 const FADE_MS = 400;
 /** On a slow device the animation is cut short rather than keeping people waiting. */
-const MAX_MS = 8000;
+const MAX_MS = 5000;
+/** Faster than on the public page: people opening the app are here to do something. */
+const SPEED = 1.8;
 
 /**
  * Opening animation, shown over the app while <html> has data-splash (set by
@@ -62,7 +64,7 @@ export function Splash() {
         let seconds = 0;
         let last = 0;
         const loop = (now: number) => {
-          if (last) seconds += Math.min(0.05, (now - last) / 1000);
+          if (last) seconds += Math.min(0.05, (now - last) / 1000) * SPEED;
           last = now;
           scene?.draw(seconds);
           if (seconds >= LOGO_DURATION) close();

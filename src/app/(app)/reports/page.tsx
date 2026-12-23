@@ -93,7 +93,7 @@ function LoadError({ message }: { message: string }) {
 function CapNote({ count }: { count: number }) {
   if (count < ROW_CAP) return null;
   return (
-    <p className="text-xs text-amber-700 dark:text-amber-400">
+    <p className="text-xs text-amber-700">
       Showing the first {ROW_CAP} rows only. Narrow the dates to see everything.
     </p>
   );
@@ -105,7 +105,7 @@ function Totals({ items }: { items: { label: string; value: React.ReactNode; ton
       {items.map((it) => (
         <div key={it.label} className="rounded-xl border bg-card p-4">
           <dt className="text-xs text-muted-foreground">{it.label}</dt>
-          <dd className={cn("text-lg font-semibold tabular-nums", it.tone === "bad" && "text-red-700 dark:text-red-400")}>{it.value}</dd>
+          <dd className={cn("text-lg font-semibold tabular-nums", it.tone === "bad" && "text-red-700")}>{it.value}</dd>
         </div>
       ))}
     </dl>

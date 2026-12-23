@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 type BallState = FeeStatus | "none" | "later";
 
 const LOOK: Record<BallState, { word: string; className: string }> = {
-  paid: { word: "Paid", className: "fill-emerald-700 text-white" },
+  paid: { word: "Paid", className: "fill-emerald-700 text-white dark:text-navy" },
   partial: { word: "Part paid", className: "fill-amber-500 text-navy" },
   unpaid: { word: "Not paid", className: "fill-[var(--portal-ball)] text-white" },
   void: { word: "No fee", className: "fill-muted text-muted-foreground" },

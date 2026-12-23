@@ -62,6 +62,7 @@ export function TrendChart({ data }: { data: TrendPoint[] }) {
             align="right"
             iconType="square"
             iconSize={10}
+            formatter={(name) => <span className="text-foreground">{name}</span>}
             wrapperStyle={{ fontSize: 13, color: "var(--muted-foreground)", paddingBottom: 8 }}
           />
           {SERIES.map((s) => (

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { BackLink } from "@/components/back-link";
 import { PageHeader } from "@/components/page-header";
 import { RoleBadge } from "@/components/status-badge";
+import { ThemeSwitch } from "@/components/theme-switch";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireRole } from "@/lib/auth";
 import { PasswordForm } from "./password-form";
@@ -43,6 +44,16 @@ export default async function AccountPage() {
                 <span className="text-muted-foreground">{ROLE_HINT[profile.role]}</span>
               </dd>
             </dl>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Light or dark mode</CardTitle>
+            <CardDescription>Auto uses the same setting as your phone or computer.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ThemeSwitch />
           </CardContent>
         </Card>
 

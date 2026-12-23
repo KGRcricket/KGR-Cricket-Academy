@@ -70,8 +70,8 @@ export function MovementsTable({
                 row.original.voided
                   ? "text-muted-foreground tabular-nums line-through"
                   : q > 0
-                    ? "font-medium text-emerald-700 tabular-nums dark:text-emerald-400"
-                    : "font-medium text-red-700 tabular-nums dark:text-red-400"
+                    ? "font-medium text-emerald-700 tabular-nums"
+                    : "font-medium text-red-700 tabular-nums"
               }
             >
               {q > 0 ? "+" : "−"}

@@ -68,7 +68,7 @@ export async function ReceiptView({ paymentId, backHref, backLabel }: { paymentI
         </span>
       </div>
 
-      <article className="relative overflow-hidden rounded-xl border bg-white p-6 text-zinc-900 shadow-sm sm:p-8 print:rounded-none print:border-0 print:p-0 print:shadow-none">
+      <article className="paper relative overflow-hidden rounded-xl border bg-white p-6 text-zinc-900 shadow-sm sm:p-8 print:rounded-none print:border-0 print:p-0 print:shadow-none">
         {payment.voided ? (
           <div
             aria-hidden

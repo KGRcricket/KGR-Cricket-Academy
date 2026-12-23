@@ -2,7 +2,14 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* Paper is white, so anything printed uses the light colours. */
+@custom-variant dark {
+  @media not print {
+    &:is(.dark *) {
+      @slot;
+    }
+  }
+}
 
 /* Slightly larger small text than Tailwind's default: easier to read on phones. */
 @theme {
@@ -101,6 +108,70 @@
   --portal-pitch: #17357c;
   --portal-pitch-2: #1b46a8;
   --portal-ball: #cf3a26;
+  --portal-bar: #1b46a8;
+}
+
+/* Dark mode (lib/theme.ts puts "dark" on <html>). Not for print: see the dark variant above. */
+@media not print {
+  .dark {
+    color-scheme: dark;
+    --background: #0a1020;
+    --foreground: #e8edf8;
+    --card: #131b30;
+    --card-foreground: #e8edf8;
+    --popover: #18223b;
+    --popover-foreground: #e8edf8;
+    --primary: #9dbaff;
+    --primary-foreground: #0a1533;
+    --secondary: #223054;
+    --secondary-foreground: #d3dfff;
+    --muted: #1c2640;
+    --muted-foreground: #a9b5cd;
+    --accent: #1d2b50;
+    --accent-foreground: #c9d8ff;
+    --destructive: #ff9d92;
+    --border: #2a3654;
+    --input: #6c7b9c;
+    --ring: #9dbaff;
+    --chart-1: #9dbaff;
+    --chart-4: #e8edf8;
+    --portal-pitch: #12275c;
+    --portal-pitch-2: #17357c;
+    --portal-bar: #0b2368;
+
+    /* Status colours turned around: deep backgrounds, light words. */
+    --color-red-50: #331519;
+    --color-red-100: #45191e;
+    --color-red-300: #8a3237;
+    --color-red-700: #ff9d96;
+    --color-red-800: #ffb3ad;
+    --color-red-900: #ffc9c5;
+    --color-emerald-50: #0b2b22;
+    --color-emerald-100: #0e392c;
+    --color-emerald-700: #62d6a5;
+    --color-emerald-800: #84e2ba;
+    --color-emerald-900: #a8edd0;
+    --color-amber-50: #2f240c;
+    --color-amber-100: #3f300f;
+    --color-amber-300: #7d6019;
+    --color-amber-700: #f0ba4f;
+    --color-amber-800: #f5c970;
+    --color-amber-900: #f9da98;
+  }
+  /* A receipt looks like paper on screen too. */
+  .dark .paper {
+    color-scheme: light;
+    --border: #d9dfeb;
+    --color-red-50: #fef2f2;
+    --color-red-300: #fca5a5;
+    --color-red-800: #991b1b;
+  }
+  .dark [data-sonner-toaster] .cn-toast[data-type="success"] {
+    border-color: #1d6b4d;
+  }
+  .dark [data-sonner-toaster] .cn-toast[data-type="error"] {
+    border-color: #8a3237;
+  }
 }
 
 @layer base {
@@ -237,6 +308,7 @@ html[data-splash="out"] #splash {
   padding-inline: 14px;
   border-radius: 8px;
   background: var(--primary);
+  color: var(--primary-foreground);
   font-size: 0.875rem;
   font-weight: 600;
 }
@@ -262,13 +334,13 @@ html[data-splash="out"] #splash {
   background: #047857;
 }
 .toast-icon-error {
-  background: var(--destructive);
+  background: #b42318;
 }
 .toast-icon-warning {
   background: #b45309;
 }
 .toast-icon-info {
-  background: var(--primary);
+  background: #1b46a8;
 }
 @keyframes toast-icon-in {
   from {

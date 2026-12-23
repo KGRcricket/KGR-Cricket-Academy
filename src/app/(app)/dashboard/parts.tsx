@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import type { DashboardSummary, VPayment } from "@/lib/database.types";
 import { formatMoney, formatMonth, PAYMENT_MODE_LABEL } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { TrendChart } from "./trend-chart";
+import { TrendChart } from "./trend-chart-lazy";
 
 export const n = (v: unknown) => Number(v ?? 0) || 0;
 export const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
@@ -54,7 +54,7 @@ export function receivedPercent(s: DashboardSummary) {
 /** Shown when the month has no fees yet. */
 export function FeesNotCreated({ month, canCreate }: { month: string; canCreate: boolean }) {
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950">
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-900">
       <p className="text-base font-semibold">Fees for {formatMonth(`${month}-01`)} have not been created yet.</p>
       {canCreate ? (
         <Link href={`/fees?month=${month}`} className={buttonVariants()}>

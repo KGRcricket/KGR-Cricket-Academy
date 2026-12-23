@@ -1,6 +1,5 @@
 "use client"
 
-import { useTheme } from "next-themes"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 import { Loader2Icon } from "lucide-react"
 
@@ -16,11 +15,9 @@ function ToastIcon({ kind, path }: { kind: "success" | "error" | "warning" | "in
 }
 
 const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme = "system" } = useTheme()
-
   return (
     <Sonner
-      theme={theme as ToasterProps["theme"]}
+      theme="light" // the colours below already follow light and dark
       className="toaster group"
       icons={{
         success: <ToastIcon kind="success" path="M6 12.5l4 4 8-9" />,

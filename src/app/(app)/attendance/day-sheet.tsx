@@ -42,8 +42,8 @@ function useKeepUnsaved(unsaved: boolean) {
 }
 
 const SELECTED: Record<AttendanceStatus, string> = {
-  present: "border-emerald-700 bg-emerald-700 text-white",
-  absent: "border-red-700 bg-red-700 text-white",
+  present: "border-emerald-700 bg-emerald-700 text-white dark:text-navy",
+  absent: "border-red-700 bg-red-700 text-white dark:text-navy",
 };
 
 export function DaySheet({

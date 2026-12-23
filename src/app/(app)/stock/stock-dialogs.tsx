@@ -144,7 +144,7 @@ function StockTxnFields({
         <p
           className={cn(
             "-mt-2 text-sm",
-            item.balance <= 0 ? "font-medium text-red-700 dark:text-red-400" : "text-muted-foreground",
+            item.balance <= 0 ? "font-medium text-red-700" : "text-muted-foreground",
           )}
         >
           In stock: {item.balance} {item.unit}

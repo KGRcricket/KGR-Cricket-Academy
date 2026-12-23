@@ -73,6 +73,9 @@ Sign in as the admin, then:
 3. Under **Site settings → Environment variables**, add the same 3 variables as in `.env.local`.
 4. In Supabase → Authentication → URL Configuration, set the **Site URL** to your Netlify URL.
 
+On Vercel, `vercel.json` runs the app in Mumbai (`bom1`), next to the database. Every page asks the database several things, so if your
+Supabase project is in another region, change `regions` to match or every page becomes slow.
+
 > Vercel's free "Hobby" plan is for non-commercial use only. The academy charges fees, so it should use Netlify (or Cloudflare) instead.
 
 ## 4. Backups (important on the free tier)

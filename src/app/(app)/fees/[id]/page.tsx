@@ -127,12 +127,12 @@ export default async function FeeRecordPage({ params }: PageProps<"/fees/[id]">)
               <dt className="font-medium">To pay</dt>
               <dd className="text-right font-medium tabular-nums">{formatMoney(fee.payable)}</dd>
               <dt className="text-muted-foreground">Paid</dt>
-              <dd className="text-right tabular-nums text-emerald-700 dark:text-emerald-400">{formatMoney(fee.amount_paid)}</dd>
+              <dd className="text-right tabular-nums text-emerald-700">{formatMoney(fee.amount_paid)}</dd>
               <dt className="font-medium">Still due</dt>
               <dd
                 className={cn(
                   "text-right font-semibold tabular-nums",
-                  !isVoid && outstanding > 0 && "text-red-700 dark:text-red-400",
+                  !isVoid && outstanding > 0 && "text-red-700",
                 )}
               >
                 {formatMoney(isVoid ? 0 : outstanding)}

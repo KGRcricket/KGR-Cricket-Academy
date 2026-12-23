@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { LogOutIcon, MenuIcon, UserCogIcon } from "lucide-react";
+import { ThemeSwitch } from "@/components/theme-switch";
 import { RoleBadge } from "@/components/status-badge";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import type { AppRole } from "@/lib/database.types";
@@ -66,6 +67,7 @@ function PhoneMenu({ groups, userName, role, waiting, signOut, close }: { groups
           <p className="min-w-0 truncate font-semibold">{userName}</p>
           <RoleBadge role={role} />
         </div>
+        <ThemeSwitch className="mb-1" />
         <Link href="/account" onClick={close} className={cn(rowClass, "hover:bg-muted")}>
           <UserCogIcon className="size-5" /> My account
         </Link>

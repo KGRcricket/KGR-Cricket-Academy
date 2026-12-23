@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogOutIcon, SearchIcon, UserCogIcon } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
+import { ThemeSwitch } from "@/components/theme-switch";
 import { cn } from "@/lib/utils";
 import { FindStudentDialog } from "./find-student-dialog";
 import { isActive, MENU, TABS } from "./menu";
@@ -62,6 +63,7 @@ export function AdminShell({ children, ...props }: ShellProps) {
         </nav>
 
         <div className="grid gap-0.5 border-t border-white/20 pt-3">
+          <ThemeSwitch iconsOnly className="mb-1" />
           <Link
             href="/account"
             aria-current={pathname === "/account" ? "page" : undefined}
