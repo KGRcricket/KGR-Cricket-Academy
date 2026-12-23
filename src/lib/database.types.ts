@@ -170,7 +170,21 @@ export type AuditLogRow = {
   changed_at: Timestamp;
 };
 
+export type StudentPhotoRow = { student_id: string; /** Base64 JPEG. */ image: string; updated_at: Timestamp };
+
+export type AttendanceRow = { student_id: string; day: DateStr; status: "present" | "absent"; updated_at: Timestamp };
+
 // ----- Views -----
+export type VAttendanceMonth = {
+  student_id: string;
+  /** First day of the month. */
+  month: DateStr;
+  present: number;
+  absent: number;
+  /** Day of the month → mark. */
+  marks: Record<string, "present" | "absent">;
+};
+
 export type VStudent = StudentRow & {
   training_type: string;
   monthly_fee: number;
@@ -257,10 +271,13 @@ export type Database = {
       discounts: Table<DiscountRow, "student_id" | "discount_type" | "value" | "reason" | "from_month" | "to_month">;
       stock_items: Table<StockItemRow, "name", "id" | "sku" | "created_by" | "created_at" | "updated_at">;
       stock_transactions: Table<StockTransactionRow, "item_id" | "txn_type" | "qty_change">;
+      student_photos: Table<StudentPhotoRow, "student_id" | "image">;
+      attendance: Table<AttendanceRow, "student_id" | "day" | "status">;
       audit_log: Table<AuditLogRow, "table_name" | "action", "id">;
     };
     Views: {
       v_students: View<VStudent>;
+      v_attendance_months: View<VAttendanceMonth>;
       v_fee_records: View<VFeeRecord>;
       v_payments: View<VPayment>;
       v_discounts: View<VDiscount>;
@@ -275,6 +292,9 @@ export type Database = {
       academy_today: { Args: Record<string, never>; Returns: DateStr };
       my_student_id: { Args: Record<string, never>; Returns: string | null };
       set_student_login_active: { Args: { p_student_id: string; p_active: boolean }; Returns: undefined };
+      set_student_photo: { Args: { p_student_id: string; p_image: string }; Returns: undefined };
+      remove_student_photo: { Args: { p_student_id: string }; Returns: undefined };
+      save_attendance: { Args: { p_day: DateStr; p_marks: Json }; Returns: number };
       create_fee_record: {
         Args: { p_student_id: string; p_fee_month: DateStr; p_base_fee?: number | null; p_notes?: string | null };
         Returns: FeeRecordRow;

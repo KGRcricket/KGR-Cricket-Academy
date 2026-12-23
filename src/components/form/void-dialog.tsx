@@ -11,11 +11,11 @@ import { SubmitButton } from "./submit-button";
 export function VoidDialog({
   id,
   action,
-  title = "Void this entry?",
-  description = "Voided entries stay in the history but no longer count. This cannot be undone.",
-  label = "Void",
-  confirmLabel = "Void entry",
-  reasonPlaceholder = "Why is this being voided?",
+  title = "Cancel this entry?",
+  description = "It stays in the history but no longer counts. You cannot undo this.",
+  label = "Cancel",
+  confirmLabel = "Yes, cancel it",
+  reasonPlaceholder = "Why are you cancelling this?",
 }: {
   id: string;
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;

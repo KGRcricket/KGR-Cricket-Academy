@@ -14,7 +14,7 @@ export default async function NewStudentPage() {
   const { data: types } = await supabase.from("training_types").select("*").order("name");
   return (
     <>
-      <PageHeader title="Add student" description="A student ID is generated automatically." />
+      <PageHeader title="Add student" description="Fields marked * must be filled in. The student ID is given automatically." />
       <StudentForm action={createStudent} trainingTypes={types ?? []} today={todayISO()} />
     </>
   );

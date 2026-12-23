@@ -45,6 +45,7 @@ export function MovementsTable({
       cols.push({
         accessorKey: "item_name",
         header: "Item",
+        meta: { cardTitle: true },
         cell: ({ row }) => (
           <Link href={`/stock/${row.original.item_id}`} className="font-medium hover:underline">
             {row.original.item_name}
@@ -60,7 +61,7 @@ export function MovementsTable({
       },
       {
         accessorKey: "qty_change",
-        header: "Qty",
+        header: "How many",
         cell: ({ row }) => {
           const q = row.original.qty_change;
           return (
@@ -75,38 +76,24 @@ export function MovementsTable({
             >
               {q > 0 ? "+" : "−"}
               {Math.abs(q)} {row.original.unit}
+              {row.original.unit_price != null ? (
+                <span className="block text-sm font-normal text-muted-foreground">at {formatMoney(row.original.unit_price)} each</span>
+              ) : null}
             </span>
           );
         },
       },
       {
-        accessorKey: "unit_price",
-        header: "Unit price",
-        cell: ({ row }) => (row.original.unit_price == null ? "—" : formatMoney(row.original.unit_price)),
-      },
-      {
         id: "party",
-        header: "Student / to / from",
+        header: "Who",
         accessorFn: (t) => [t.student_name, t.student_code, t.issued_to, t.supplier].filter(Boolean).join(" "),
         cell: ({ row }) => <Party t={row.original} />,
       },
-      { accessorKey: "reference", header: "Ref.", cell: ({ getValue }) => (getValue() as string | null) || "—" },
       {
-        accessorKey: "notes",
+        id: "notes",
         header: "Notes",
-        cell: ({ row }) =>
-          row.original.notes ? (
-            <span className="block max-w-48 truncate" title={row.original.notes}>
-              {row.original.notes}
-            </span>
-          ) : (
-            "—"
-          ),
-      },
-      {
-        accessorKey: "created_at",
-        header: "Recorded",
-        cell: ({ getValue }) => <span className="text-xs text-muted-foreground">{formatDate(getValue() as string)}</span>,
+        accessorFn: (t) => [t.reference, t.notes].filter(Boolean).join(" · "),
+        cell: ({ getValue }) => <span className="block max-w-64 whitespace-normal">{(getValue() as string) || "—"}</span>,
       },
       {
         accessorKey: "voided",
@@ -128,8 +115,8 @@ export function MovementsTable({
             <VoidDialog
               id={t.id}
               action={voidStockTxn}
-              title="Void this stock entry?"
-              description="It stays in the history but no longer counts towards the balance. This cannot be undone."
+              title="Cancel this stock entry?"
+              description="It stays in the history but no longer counts. You cannot undo this."
             />
           ) : null;
         },
@@ -165,14 +152,14 @@ export function MovementsTable({
     <DataTable
       columns={columns}
       data={movements}
-      searchPlaceholder="Search item, student, notes…"
-      emptyMessage="No stock movements."
+      searchPlaceholder="Search item, student or notes"
+      emptyMessage="Nothing recorded here yet."
       rowClassName={(t) => (t.voided ? "opacity-60" : undefined)}
       toolbar={
         <ExportButtons
           rows={exportRows}
           filename={filename}
-          sheetName="Movements"
+          sheetName="Stock history"
           columns={[
             { key: "txn_date", label: "Date" },
             { key: "sku", label: "Item code" },
@@ -188,8 +175,8 @@ export function MovementsTable({
             { key: "reference", label: "Reference" },
             { key: "notes", label: "Notes" },
             { key: "recorded_at", label: "Recorded at" },
-            { key: "voided", label: "Voided" },
-            { key: "void_reason", label: "Void reason" },
+            { key: "voided", label: "Cancelled" },
+            { key: "void_reason", label: "Why cancelled" },
           ]}
         />
       }

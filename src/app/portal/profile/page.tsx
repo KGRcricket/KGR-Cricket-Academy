@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { KeyRoundIcon, LogOutIcon } from "lucide-react";
+import { KeyRoundIcon, LogOutIcon, ShirtIcon } from "lucide-react";
+import { StudentPhotoButton } from "@/components/photo-editor";
 import { formatDate, formatMoney } from "@/lib/format";
 import { loginIdFromEmail } from "../../(app)/students/student-login";
 import { signOut } from "../../login/actions";
@@ -19,25 +20,19 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 export default async function PortalProfile() {
-  const { student, session } = await getPortalData();
+  const { student, photo, session } = await getPortalData();
   if (!student) notFound();
   const loginId = loginIdFromEmail(session.email) ?? student.student_code;
-  const initials = student.full_name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0]!.toUpperCase())
-    .join("");
 
   return (
     <>
       <PortalTitle title="My profile" />
 
-      <section className="mb-5 flex items-center gap-4 rounded-3xl bg-[linear-gradient(135deg,var(--portal-pitch),var(--portal-pitch-2))] p-5 text-white">
-        <span className="grid size-16 shrink-0 place-items-center rounded-full bg-white text-xl font-bold text-[var(--portal-pitch)]">{initials}</span>
+      <section className="mb-5 flex items-center gap-4 rounded-2xl bg-[var(--portal-pitch-2)] p-5 text-white">
+        <StudentPhotoButton own studentId={student.id} name={student.full_name} photo={photo} className="size-24" />
         <div className="min-w-0">
           <p className="truncate text-xl font-bold">{student.full_name}</p>
-          <p className="text-sm text-white/80">
+          <p className="text-sm text-white/90">
             {student.student_code} · {student.training_type} · {student.status === "active" ? "Active" : "Inactive"}
           </p>
         </div>
@@ -56,9 +51,9 @@ export default async function PortalProfile() {
 
         <Panel title="Family & contact">
           <dl className="divide-y">
-            <Row label="Father / guardian" value={student.guardian_name} />
+            <Row label="Parent / guardian" value={student.guardian_name} />
             <Row label="Phone" value={student.guardian_phone} />
-            <Row label="Alternate phone" value={student.alt_phone} />
+            <Row label="Other phone" value={student.alt_phone} />
             <Row label="Email" value={student.email} />
             <Row label="Address" value={student.address} />
           </dl>
@@ -70,6 +65,7 @@ export default async function PortalProfile() {
             <Row label="Login ID" value={<span className="font-mono">{loginId}</span>} />
           </dl>
           <div className="-mx-2 grid">
+            <LinkRow href="/portal/kit" icon={<ShirtIcon />} title="My kit" subtitle="Items from the academy" />
             <LinkRow href="/portal/account" icon={<KeyRoundIcon />} title="Change password" subtitle="Choose a new password you'll remember" />
           </div>
           <form action={signOut} className="mt-3">

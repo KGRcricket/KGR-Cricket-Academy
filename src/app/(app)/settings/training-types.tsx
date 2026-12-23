@@ -11,7 +11,7 @@ import type { TrainingTypeRow } from "@/lib/database.types";
 import { formatMoney } from "@/lib/format";
 import { saveTrainingType } from "./actions";
 
-const FEE_NOTE = "Changing a fee only affects fee records created after the change. Months already generated keep their old fee.";
+const FEE_NOTE = "A new fee applies only to months you create after the change. Older months keep their old fee.";
 
 function TrainingTypeFields({ type }: { type?: TrainingTypeRow }) {
   return (
@@ -36,7 +36,7 @@ function TrainingTypeFields({ type }: { type?: TrainingTypeRow }) {
         <Textarea id="description" name="description" rows={2} maxLength={200} defaultValue={type?.description ?? ""} />
       </Field>
       <label className="flex items-start gap-2 text-sm">
-        <input type="checkbox" name="active" defaultChecked={type ? type.active : true} className="mt-0.5 size-4" />
+        <input type="checkbox" name="active" defaultChecked={type ? type.active : true} className="mt-0.5 size-5 accent-primary" />
         <span>
           Active
           <span className="block text-xs text-muted-foreground">Inactive types can&apos;t be chosen for new students.</span>
@@ -50,7 +50,7 @@ function TrainingTypeFields({ type }: { type?: TrainingTypeRow }) {
 export function TrainingTypes({ types }: { types: TrainingTypeRow[] }) {
   return (
     <div className="grid gap-3">
-      <p className="text-sm text-muted-foreground">{FEE_NOTE} A student&apos;s custom fee (if set) always wins.</p>
+      <p className="text-sm text-muted-foreground">{FEE_NOTE} If a student has their own special fee, that is used instead.</p>
       <ul className="divide-y rounded-xl border">
         {types.map((t) => (
           <li key={t.id} className="flex flex-wrap items-center justify-between gap-3 p-3">

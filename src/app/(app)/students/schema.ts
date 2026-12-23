@@ -7,7 +7,7 @@ const phone = z
 export const studentSchema = z.object({
   full_name: z.string({ error: "Name is required" }).min(2, "Name is too short").max(120),
   date_of_birth: z.iso.date("Use a valid date").optional(),
-  guardian_name: z.string({ error: "Father / guardian name is required" }).min(2).max(120),
+  guardian_name: z.string({ error: "Parent / guardian name is required" }).min(2).max(120),
   guardian_phone: phone,
   alt_phone: phone.optional(),
   email: z.email("Enter a valid email").optional(),

@@ -68,7 +68,7 @@ export async function requestDiscount(_prev: ActionState, formData: FormData): P
   revalidateDiscountPages();
   return success(
     data?.status === "approved"
-      ? "Discount applied. Fee records for those months are updated."
+      ? "Discount added. The fee has been reduced."
       : "Discount request sent to admin for approval.",
   );
 }
@@ -98,7 +98,7 @@ export async function decideDiscount(_prev: ActionState, formData: FormData): Pr
   if (error) return failure(friendlyDbError(error));
 
   revalidateDiscountPages();
-  return success(approve ? "Discount approved. Fee records are updated." : "Discount rejected.");
+  return success(approve ? "Discount approved. The fee has been reduced." : "Discount rejected.");
 }
 
 const cancelSchema = z.object({
@@ -123,5 +123,5 @@ export async function cancelDiscount(_prev: ActionState, formData: FormData): Pr
   if (error) return failure(friendlyDbError(error));
 
   revalidateDiscountPages();
-  return success("Discount cancelled. Fee records are updated.");
+  return success("Discount cancelled. The fee is back to normal.");
 }

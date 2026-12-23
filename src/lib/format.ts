@@ -80,15 +80,32 @@ export const PAYMENT_MODE_LABEL: Record<string, string> = {
 };
 
 export const STOCK_TXN_LABEL: Record<string, string> = {
-  stock_in: "Stock in",
-  issue: "Issue",
-  sale: "Sale",
-  usage: "Usage",
-  adjustment: "Adjustment",
+  stock_in: "Received",
+  issue: "Given",
+  sale: "Sold",
+  usage: "Used",
+  adjustment: "Correction",
 };
 
 /** Digits only, for wa.me / tel: links. Assumes India (+91) for 10-digit numbers. */
 export function phoneForWhatsApp(phone: string): string {
   const digits = phone.replace(/\D/g, "");
   return digits.length === 10 ? `91${digits}` : digits;
+}
+
+/** "Good morning", by the academy's clock. */
+export function greeting(now: Date = new Date()): string {
+  const hour = Number(new Intl.DateTimeFormat("en-IN", { timeZone: ACADEMY_TZ, hour: "numeric", hourCycle: "h23" }).format(now));
+  return hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+}
+
+/** "2026-12-23" → "Wednesday, 23 December" */
+export function formatDayLong(date: string): string {
+  return new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }).format(new Date(`${date}T00:00:00Z`));
+}
+
+/** "Ravi Kumar" → "RK" */
+export function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean).slice(0, 2);
+  return parts.map((p) => p[0]!.toUpperCase()).join("") || "?";
 }

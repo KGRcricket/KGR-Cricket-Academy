@@ -17,9 +17,9 @@ function Pill({ color, children, className }: { color: keyof typeof tone; childr
 export function FeeStatusBadge({ status }: { status: FeeStatus }) {
   const map: Record<FeeStatus, [keyof typeof tone, string]> = {
     paid: ["green", "Paid"],
-    partial: ["amber", "Partially paid"],
-    unpaid: ["red", "Unpaid"],
-    void: ["gray", "Void"],
+    partial: ["amber", "Part paid"],
+    unpaid: ["red", "Not paid"],
+    void: ["gray", "Cancelled"],
   };
   const [color, label] = map[status];
   return <Pill color={color}>{label}</Pill>;
@@ -27,7 +27,7 @@ export function FeeStatusBadge({ status }: { status: FeeStatus }) {
 
 export function DiscountStatusBadge({ status }: { status: DiscountStatus }) {
   const map: Record<DiscountStatus, [keyof typeof tone, string]> = {
-    pending: ["amber", "Pending approval"],
+    pending: ["amber", "Waiting"],
     approved: ["green", "Approved"],
     rejected: ["red", "Rejected"],
     cancelled: ["gray", "Cancelled"],
@@ -41,19 +41,19 @@ export function StudentStatusBadge({ status }: { status: StudentStatus }) {
 }
 
 export function LowStockBadge({ low }: { low: boolean }) {
-  return low ? <Pill color="red">Low stock</Pill> : <Pill color="green">OK</Pill>;
+  return low ? <Pill color="red">Low stock</Pill> : <Pill color="green">Enough</Pill>;
 }
 
 export function RoleBadge({ role }: { role: "admin" | "staff" | "viewer" | "student" }) {
   const map = {
     admin: ["blue", "Admin"],
     staff: ["green", "Staff"],
-    viewer: ["gray", "Read-only"],
+    viewer: ["gray", "View only"],
     student: ["amber", "Student"],
   } as const;
   return <Pill color={map[role][0]}>{map[role][1]}</Pill>;
 }
 
 export function VoidedBadge() {
-  return <Pill color="gray">Void</Pill>;
+  return <Pill color="gray">Cancelled</Pill>;
 }

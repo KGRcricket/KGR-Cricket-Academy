@@ -16,7 +16,7 @@ import { createClient } from "@/lib/supabase/server";
 import { MovementsTable } from "../movements-table";
 import { RecordStockTxnDialog } from "../stock-dialogs";
 
-export const metadata: Metadata = { title: "Stock movements" };
+export const metadata: Metadata = { title: "Stock history" };
 
 const TYPES = ["stock_in", "issue", "sale", "usage", "adjustment"] as const satisfies readonly StockTxnType[];
 const isDate = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
@@ -73,8 +73,8 @@ export default async function StockMovementsPage({ searchParams }: PageProps<"/s
         <ArrowLeftIcon /> Stock
       </Link>
       <PageHeader
-        title="Stock movements"
-        description="Every stock in, issue, sale, usage and adjustment."
+        title="Stock history"
+        description="Everything received, given, sold or used."
         actions={
           isStaff ? (
             <RecordStockTxnDialog items={items ?? []} students={studentOptions} isAdmin={isAdmin} today={today} />
@@ -82,14 +82,14 @@ export default async function StockMovementsPage({ searchParams }: PageProps<"/s
         }
       />
 
-      <Form action="/stock/movements" className="mb-4 grid grid-cols-2 items-end gap-3 rounded-xl border p-3 sm:flex sm:flex-wrap">
+      <Form action="/stock/movements" className="mb-4 grid grid-cols-2 items-end gap-3 rounded-xl border bg-card p-4 sm:flex sm:flex-wrap">
         <div className="grid gap-1.5">
           <Label htmlFor="from">From</Label>
-          <Input id="from" name="from" type="date" defaultValue={from} max={today} className="sm:w-40" />
+          <Input id="from" name="from" type="date" defaultValue={from} max={today} className="sm:w-44" />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="to">To</Label>
-          <Input id="to" name="to" type="date" defaultValue={to} className="sm:w-40" />
+          <Input id="to" name="to" type="date" defaultValue={to} className="sm:w-44" />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="type">Type</Label>
@@ -102,27 +102,27 @@ export default async function StockMovementsPage({ searchParams }: PageProps<"/s
             ))}
           </NativeSelect>
         </div>
-        <label className="flex h-8 items-center gap-2 text-sm">
-          <input type="checkbox" name="voided" value="1" defaultChecked={includeVoided} className="size-4" />
-          Include voided
+        <label className="flex h-11 items-center gap-2 text-sm font-semibold">
+          <input type="checkbox" name="voided" value="1" defaultChecked={includeVoided} className="size-5 accent-primary" />
+          Show cancelled
         </label>
         <Button type="submit" variant="secondary" className="col-span-2 sm:col-span-1">
-          Apply
+          Show
         </Button>
       </Form>
 
-      <div className="mb-4 grid gap-3 sm:grid-cols-3">
-        <StatCard label="Quantity in" value={qtyIn} hint="Stock in + positive adjustments" icon={<ArrowDownIcon />} tone="good" />
-        <StatCard label="Quantity out" value={qtyOut} hint="Issues, sales, usage + negative adjustments" icon={<ArrowUpIcon />} />
-        <StatCard label="Sales value" value={formatMoney(salesValue)} hint="Sum of sale qty × unit price" icon={<IndianRupeeIcon />} />
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <StatCard label="Came in" value={qtyIn} hint="Received, plus corrections up" icon={<ArrowDownIcon />} tone="good" />
+        <StatCard label="Went out" value={qtyOut} hint="Given, sold, used, plus corrections down" icon={<ArrowUpIcon />} />
+        <StatCard label="Money from sales" value={formatMoney(salesValue)} icon={<IndianRupeeIcon />} />
       </div>
       {includeVoided ? (
-        <p className="mb-2 text-xs text-muted-foreground">Voided entries are listed but not counted in the totals.</p>
+        <p className="mb-2 text-xs text-muted-foreground">Cancelled entries are listed but not counted in the totals.</p>
       ) : null}
 
       {error ? (
         <Alert variant="destructive">
-          <AlertDescription>Could not load movements: {error.message}</AlertDescription>
+          <AlertDescription>Could not load the history: {error.message}</AlertDescription>
         </Alert>
       ) : (
         <MovementsTable movements={rows} isAdmin={isAdmin} filename={`stock-movements-${from}-to-${to}`} />

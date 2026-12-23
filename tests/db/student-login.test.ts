@@ -116,6 +116,58 @@ describe("student logins", () => {
     await expect(t.db.query(`update profiles set role = 'staff' where id = $1`, [aliceLogin])).rejects.toThrow(/student_role_needs_student/);
   });
 
+  describe("photos", () => {
+    const jpeg = "/9j/4AAQSkZJRgABAQAAAQABAAD/2Q==";
+    const save = (id: string, image = jpeg) => t.db.query(`select set_student_photo($1, $2)`, [id, image]);
+    const seen = async () => (await t.all<{ student_id: string }>(`select student_id from student_photos`)).map((p) => p.student_id).sort();
+
+    it("lets a student change only their own photo, and see only their own", async () => {
+      await t.asUser(aliceLogin);
+      await save(aliceId);
+      await expect(save(bobId)).rejects.toThrow(/Not allowed/);
+      await expect(t.db.query(`select remove_student_photo($1)`, [bobId])).rejects.toThrow(/Not allowed/);
+      await t.asUser(staff);
+      await save(bobId);
+      expect(await seen()).toEqual([aliceId, bobId].sort());
+      await t.asUser(aliceLogin);
+      expect(await seen()).toEqual([aliceId]);
+    });
+
+    it("lets read-only users look but not change, and visitors see nothing", async () => {
+      const viewer = await t.createUser("viewer@academy.test");
+      await t.asUser(viewer);
+      expect(await seen()).toHaveLength(2);
+      await expect(save(aliceId)).rejects.toThrow(/Not allowed/);
+      await t.asAnon();
+      await expect(seen()).rejects.toThrow(/permission denied/);
+      await expect(save(aliceId)).rejects.toThrow(/permission denied/);
+    });
+
+    it("takes only small JPEG pictures, and only through the function", async () => {
+      await t.asUser(staff);
+      await expect(save(aliceId, "PHNjcmlwdD4=")).rejects.toThrow(/check constraint/);
+      await expect(save(aliceId, "/9j/<script>")).rejects.toThrow(/check constraint/);
+      await expect(save(aliceId, "/9j/" + "A".repeat(400_000))).rejects.toThrow(/check constraint/);
+      await expect(t.db.query(`update student_photos set image = image`)).rejects.toThrow(/permission denied/);
+      await expect(t.db.query(`delete from student_photos`)).rejects.toThrow(/permission denied/);
+    });
+
+    it("logs who changed a photo without keeping the picture", async () => {
+      await t.asUser(aliceLogin);
+      await save(aliceId);
+      await t.db.query(`select remove_student_photo($1)`, [aliceId]);
+      expect(await seen()).toEqual([]);
+      await t.asSuperuser();
+      const log = await t.all<{ action: string; changed_by: string; data: string }>(
+        `select action, changed_by, coalesce(old_data::text, '') || coalesce(new_data::text, '') as data
+           from audit_log where table_name = 'student_photos' and row_id = $1 order by id`,
+        [aliceId],
+      );
+      expect(log.map((l) => l.action)).toEqual(["INSERT", "UPDATE", "DELETE"]);
+      expect(log.every((l) => l.changed_by === aliceLogin && l.data.includes("Alice") && !l.data.includes("/9j/"))).toBe(true);
+    });
+  });
+
   it("still gives staff the full picture", async () => {
     await t.asUser(staff);
     expect((await t.all(`select * from v_students`)).length).toBe(2);

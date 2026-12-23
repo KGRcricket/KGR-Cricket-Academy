@@ -14,7 +14,7 @@ import { DiscountsTable } from "./discounts-table";
 export const metadata: Metadata = { title: "Discounts" };
 
 const FILTERS = [
-  { key: "pending", label: "Pending" },
+  { key: "pending", label: "Waiting" },
   { key: "approved", label: "Approved" },
   { key: "rejected", label: "Rejected" },
   { key: "cancelled", label: "Cancelled" },
@@ -58,7 +58,7 @@ export default async function DiscountsPage({ searchParams }: PageProps<"/discou
     <>
       <PageHeader
         title="Discounts"
-        description="Fee discounts for students, by month."
+        description="Reduce a student's fee for one or more months."
         actions={
           isStaff ? (
             <RequestDiscountDialog students={studentOptions} defaultMonth={currentMonthKey()} isAdmin={isAdmin} />
@@ -69,8 +69,7 @@ export default async function DiscountsPage({ searchParams }: PageProps<"/discou
       <Alert className="mb-4">
         <InfoIcon />
         <AlertDescription>
-          Staff requests need admin approval. Approved discounts automatically update that student&apos;s fee records
-          for those months. The amount payable never goes below ₹0.
+          When staff ask for a discount, an admin must approve it. The student&apos;s fee is then reduced automatically.
         </AlertDescription>
       </Alert>
 
@@ -83,7 +82,7 @@ export default async function DiscountsPage({ searchParams }: PageProps<"/discou
           >
             {f.label}
             {f.key === "pending" && pending > 0 ? (
-              <span className="ml-1 rounded-full bg-amber-500 px-1.5 text-xs font-semibold text-white tabular-nums">
+              <span className="ml-1 rounded-full bg-amber-100 px-2 text-xs font-bold text-amber-900 tabular-nums">
                 {pending}
               </span>
             ) : null}

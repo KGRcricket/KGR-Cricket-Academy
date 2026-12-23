@@ -2,11 +2,11 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
 
-const PUBLIC_PATHS = ["/login"];
+const PUBLIC_PATHS = ["/login", "/welcome"];
 
 /**
  * Refreshes the Supabase session cookie on every request and sends signed-out
- * visitors to /login. Real authorisation is enforced by Postgres RLS and the
+ * visitors to /login, or to the public page when they open the site itself. Real authorisation is enforced by Postgres RLS and the
  * role checks in each page/action; this is only the first gate.
  */
 export async function proxy(request: NextRequest) {
@@ -34,7 +34,7 @@ export async function proxy(request: NextRequest) {
 
   if (!signedIn && !isPublic) {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
+    url.pathname = pathname === "/" ? "/welcome" : "/login";
     url.search = pathname === "/" ? "" : `?next=${encodeURIComponent(pathname + request.nextUrl.search)}`;
     return NextResponse.redirect(url);
   }

@@ -152,7 +152,7 @@ function RequestDiscountFields({
       </Field>
 
       <p className="text-xs text-muted-foreground">
-        The amount payable for a month never goes below ₹0.
+        A fee never goes below ₹0.
       </p>
 
       <SubmitButton pendingText="Saving…">{isAdmin ? "Apply discount" : "Send request"}</SubmitButton>
@@ -176,7 +176,7 @@ export function DecideDiscountDialog({
       title={approve ? "Approve discount?" : "Reject discount?"}
       description={
         approve
-          ? `${summary}. The student's fee records for these months will be updated.`
+          ? `${summary}. The student's fee for these months will go down.`
           : `${summary}. The student's fees will not change.`
       }
       action={decideDiscount}
@@ -211,7 +211,7 @@ export function CancelDiscountDialog({ id }: { id: string }) {
       id={id}
       action={cancelDiscount}
       title="Cancel this discount?"
-      description="It stays in the history but stops applying. Fee records for those months are recalculated."
+      description="It stays in the history but stops applying. The fee for those months goes back up."
       label="Cancel"
       confirmLabel="Cancel discount"
       reasonPlaceholder="Why is this discount being cancelled?"

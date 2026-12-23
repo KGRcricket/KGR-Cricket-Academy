@@ -23,7 +23,7 @@ export function StatCard({
       <CardContent>
         <div
           className={cn(
-            "text-2xl font-semibold tabular-nums",
+            "text-2xl font-bold tabular-nums",
             tone === "good" && "text-emerald-700 dark:text-emerald-400",
             tone === "warn" && "text-amber-700 dark:text-amber-400",
             tone === "bad" && "text-red-700 dark:text-red-400",

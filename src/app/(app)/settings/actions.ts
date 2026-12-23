@@ -42,7 +42,7 @@ export async function updateAcademySettings(_prev: ActionState, formData: FormDa
   if (!data?.length) return failure("Settings were not saved. Please refresh and try again.");
 
   revalidatePath("/", "layout");
-  return success("Academy settings saved.");
+  return success("Academy settings updated.");
 }
 
 // ---------------------------------------------------------------------------

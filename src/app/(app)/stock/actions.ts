@@ -89,7 +89,7 @@ export async function updateItem(_prev: ActionState, formData: FormData): Promis
   if (error) return failure(itemDbError(error));
 
   revalidateStock();
-  return success("Item saved.");
+  return success(`${parsed.data.name} updated.`);
 }
 
 export async function setItemActive(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -204,5 +204,5 @@ export async function voidStockTxn(_prev: ActionState, formData: FormData): Prom
   if (error) return failure(friendlyDbError(error));
 
   revalidateStock();
-  return success("Entry voided. Stock balance updated.");
+  return success("Entry cancelled. Stock updated.");
 }

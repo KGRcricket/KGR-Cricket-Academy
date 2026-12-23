@@ -2,15 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MessageCircleIcon, PencilIcon, PhoneIcon } from "lucide-react";
+import { AttendanceCalendar, AttendanceMonths, AttendanceTotal } from "@/components/attendance-view";
 import { PageHeader } from "@/components/page-header";
+import { StudentPhotoButton } from "@/components/photo-editor";
 import { StatCard } from "@/components/stat-card";
 import { DiscountStatusBadge, FeeStatusBadge, StudentStatusBadge, VoidedBadge } from "@/components/status-badge";
+import { StudentAvatar } from "@/components/student-avatar";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { FlashMessage } from "@/components/form/flash-message";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ActionFormButton } from "@/components/form/action-form-button";
 import { hasRole, requireRole } from "@/lib/auth";
+import { BRAND_NAME } from "@/lib/brand";
 import {
   currentMonthKey,
   formatDate,
@@ -21,6 +26,7 @@ import {
   STOCK_TXN_LABEL,
   todayISO,
 } from "@/lib/format";
+import { loadPhotoUrls } from "@/lib/photos";
 import { createClient } from "@/lib/supabase/server";
 import { AddFeeRecordDialog, RecordPaymentDialog } from "../../fees/fee-dialogs";
 import { RequestDiscountDialog } from "../../discounts/discount-dialogs";
@@ -42,7 +48,7 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
   const { data: student } = await supabase.from("v_students").select("*").eq("id", id).maybeSingle();
   if (!student) notFound();
 
-  const [{ data: fees }, { data: payments }, { data: discounts }, { data: stock }, { data: items }, { data: login }] = await Promise.all([
+  const [{ data: fees }, { data: payments }, { data: discounts }, { data: stock }, { data: items }, { data: login }, photos, { data: attendance }] = await Promise.all([
     supabase.from("v_fee_records").select("*").eq("student_id", id).order("fee_month", { ascending: false }),
     supabase.from("v_payments").select("*").eq("student_id", id).order("paid_on", { ascending: false }).limit(50),
     supabase.from("v_discounts").select("*").eq("student_id", id).order("requested_at", { ascending: false }),
@@ -51,10 +57,14 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
       ? supabase.from("v_stock_items").select("id, name, unit, balance, sale_price, cost_price").eq("active", true).order("name")
       : Promise.resolve({ data: [] as { id: string; name: string; unit: string; balance: number; sale_price: number | null; cost_price: number | null }[] }),
     supabase.from("profiles").select("active, email").eq("student_id", id).maybeSingle(),
+    loadPhotoUrls(id),
+    supabase.from("v_attendance_months").select("*").eq("student_id", id).order("month", { ascending: false }).limit(7),
   ]);
 
+  const photo = photos.get(id) ?? null;
   const today = todayISO();
   const month = currentMonthKey();
+  const thisMonth = attendance?.find((a) => a.month.startsWith(month));
   const self = [{ id: student.id, label: `${student.full_name} (${student.student_code})` }];
   const liveFees = (fees ?? []).filter((f) => f.status !== "void");
   const totalPaid = liveFees.reduce((s, f) => s + Number(f.amount_paid), 0);
@@ -63,7 +73,7 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
   const reminder =
     student.outstanding > 0
       ? `https://wa.me/${phoneForWhatsApp(student.guardian_phone)}?text=${encodeURIComponent(
-          `Dear ${student.guardian_name}, this is a reminder from the cricket academy that ${formatMoney(
+          `Dear ${student.guardian_name}, this is a reminder from ${BRAND_NAME} that ${formatMoney(
             student.outstanding,
           )} is pending for ${student.full_name} (${unpaid.map((f) => formatMonth(f.fee_month)).join(", ")}). Thank you.`,
         )}`
@@ -72,13 +82,9 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
   return (
     <>
       {sp.created ? (
-        <Alert className="mb-4">
-          <AlertDescription>
-            Student added with ID <strong>{student.student_code}</strong>.
-            {isStaff ? " You can create this month's fee record below." : null}
-          </AlertDescription>
-        </Alert>
+        <FlashMessage param="created" message={`${student.full_name} added with ID ${student.student_code}. You can add this month's fee below.`} />
       ) : null}
+      {sp.updated ? <FlashMessage param="updated" message={`${student.full_name} updated.`} /> : null}
       {sp.login === "1" ? (
         <Alert className="mb-4">
           <AlertDescription>
@@ -98,6 +104,13 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
 
       <PageHeader
         title={student.full_name}
+        media={
+          isStaff ? (
+            <StudentPhotoButton studentId={student.id} name={student.full_name} photo={photo} className="size-22" />
+          ) : (
+            <StudentAvatar name={student.full_name} photo={photo} className="size-20 text-2xl" />
+          )
+        }
         description={
           <span className="flex flex-wrap items-center gap-2">
             <span>{student.student_code}</span>·<span>{student.training_type}</span>·<StudentStatusBadge status={student.status} />
@@ -105,27 +118,26 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
         }
         actions={
           <>
-            <a href={`tel:${student.guardian_phone.replace(/\s/g, "")}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+            <a href={`tel:${student.guardian_phone.replace(/\s/g, "")}`} className={buttonVariants({ variant: "outline" })}>
               <PhoneIcon /> Call
             </a>
             {reminder ? (
-              <a href={reminder} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", size: "sm" })}>
+              <a href={reminder} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline" })}>
                 <MessageCircleIcon /> WhatsApp reminder
               </a>
             ) : null}
             {isStaff ? (
               <>
-                <Link href={`/students/${student.id}/edit`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+                <Link href={`/students/${student.id}/edit`} className={buttonVariants({ variant: "outline" })}>
                   <PencilIcon /> Edit
                 </Link>
                 <ActionFormButton
                   action={setStudentStatus}
                   fields={{ id: student.id, status: student.status === "active" ? "inactive" : "active" }}
                   variant="outline"
-                  size="sm"
                   confirm={
                     student.status === "active"
-                      ? "Mark this student inactive? They won't get new monthly fees."
+                      ? "Has this student left? They will be marked inactive and will not get new monthly fees."
                       : undefined
                   }
                 >
@@ -137,32 +149,32 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
         }
       />
 
-      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Monthly fee" value={formatMoney(student.monthly_fee)} hint={student.fee_override != null ? "Custom fee" : "Standard fee"} />
+      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatCard label="Monthly fee" value={formatMoney(student.monthly_fee)} hint={student.fee_override != null ? "Special fee for this student" : "Normal fee"} />
         <StatCard
-          label="Outstanding"
+          label="Fees due"
           value={formatMoney(student.outstanding)}
           tone={student.outstanding > 0 ? "bad" : "good"}
-          hint={student.unpaid_months ? `${student.unpaid_months} month(s) not fully paid` : "All paid up"}
+          hint={student.unpaid_months ? `${student.unpaid_months} ${student.unpaid_months === 1 ? "month" : "months"} not fully paid` : "All paid up"}
         />
-        <StatCard label="Total paid" value={formatMoney(totalPaid)} hint={`${liveFees.length} fee record(s)`} />
+        <StatCard label="Total paid" value={formatMoney(totalPaid)} hint={`For ${liveFees.length} ${liveFees.length === 1 ? "month" : "months"}`} />
         <StatCard label="Joined" value={formatDate(student.join_date)} />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-1">
+      <div className="grid gap-6 xl:grid-cols-3">
+        <Card className="xl:col-span-1">
           <CardHeader>
             <CardTitle>Details</CardTitle>
           </CardHeader>
           <CardContent>
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-              <dt className="text-muted-foreground">Father / guardian</dt>
+              <dt className="text-muted-foreground">Parent / guardian</dt>
               <dd>{student.guardian_name}</dd>
               <dt className="text-muted-foreground">Phone</dt>
               <dd>{student.guardian_phone}</dd>
               {student.alt_phone ? (
                 <>
-                  <dt className="text-muted-foreground">Alternate</dt>
+                  <dt className="text-muted-foreground">Other phone</dt>
                   <dd>{student.alt_phone}</dd>
                 </>
               ) : null}
@@ -192,7 +204,7 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-2">
+        <Card className="xl:col-span-2">
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
             <CardTitle>Monthly fees</CardTitle>
             {isStaff ? (
@@ -200,7 +212,7 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
                 students={self}
                 defaultStudentId={student.id}
                 defaultMonth={month}
-                trigger={<Button size="sm" variant="outline">Add fee record</Button>}
+                trigger={<Button size="sm" variant="outline">Add one fee</Button>}
               />
             ) : null}
           </CardHeader>
@@ -209,10 +221,10 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
               <TableHeader>
                 <TableRow>
                   <TableHead>Month</TableHead>
-                  <TableHead className="text-right">Payable</TableHead>
-                  <TableHead className="text-right">Paid</TableHead>
+                  <TableHead className="text-right @max-lg/table:hidden">Fee</TableHead>
+                  <TableHead className="text-right @max-lg/table:hidden">Paid</TableHead>
                   <TableHead className="text-right">Due</TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead className="@max-lg/table:hidden">Status</TableHead>
                   <TableHead />
                 </TableRow>
               </TableHeader>
@@ -220,7 +232,7 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
                 {(fees ?? []).length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={6} className="h-16 text-center text-muted-foreground">
-                      No fee records yet.
+                      No fees yet.
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -233,11 +245,14 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
                         {f.discount_amount > 0 ? (
                           <span className="block text-xs text-muted-foreground">−{formatMoney(f.discount_amount)} discount</span>
                         ) : null}
+                        <span className="mt-1 block @lg/table:hidden">
+                          <FeeStatusBadge status={f.status} />
+                        </span>
                       </TableCell>
-                      <TableCell className="text-right tabular-nums">{formatMoney(f.payable)}</TableCell>
-                      <TableCell className="text-right tabular-nums">{formatMoney(f.amount_paid)}</TableCell>
+                      <TableCell className="text-right tabular-nums @max-lg/table:hidden">{formatMoney(f.payable)}</TableCell>
+                      <TableCell className="text-right tabular-nums @max-lg/table:hidden">{formatMoney(f.amount_paid)}</TableCell>
                       <TableCell className="text-right tabular-nums">{f.status === "void" ? "—" : formatMoney(f.outstanding)}</TableCell>
-                      <TableCell>
+                      <TableCell className="@max-lg/table:hidden">
                         <FeeStatusBadge status={f.status} />
                       </TableCell>
                       <TableCell className="text-right">
@@ -245,6 +260,7 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
                           <RecordPaymentDialog
                             fee={{ id: f.id, outstanding: f.outstanding, fee_month: f.fee_month, student_name: student.full_name }}
                             today={today}
+                            trigger={<Button size="sm">Take payment</Button>}
                           />
                         ) : null}
                       </TableCell>
@@ -256,18 +272,18 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-2">
+        <Card className="xl:col-span-2">
           <CardHeader>
-            <CardTitle>Payments</CardTitle>
+            <CardTitle>Receipts</CardTitle>
           </CardHeader>
           <CardContent className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Receipt</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead>For</TableHead>
-                  <TableHead>Mode</TableHead>
+                  <TableHead className="@max-lg/table:hidden">Date</TableHead>
+                  <TableHead className="@max-lg/table:hidden">For</TableHead>
+                  <TableHead className="@max-lg/table:hidden">Paid by</TableHead>
                   <TableHead className="text-right">Amount</TableHead>
                 </TableRow>
               </TableHeader>
@@ -285,11 +301,12 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
                         <Link href={`/fees/receipt/${p.id}`} className="hover:underline">
                           {p.receipt_no}
                         </Link>{" "}
+                        <span className="block text-muted-foreground @lg/table:hidden">{formatDate(p.paid_on)}</span>
                         {p.voided ? <VoidedBadge /> : null}
                       </TableCell>
-                      <TableCell>{formatDate(p.paid_on)}</TableCell>
-                      <TableCell>{formatMonth(p.fee_month)}</TableCell>
-                      <TableCell>{PAYMENT_MODE_LABEL[p.mode] ?? p.mode}</TableCell>
+                      <TableCell className="@max-lg/table:hidden">{formatDate(p.paid_on)}</TableCell>
+                      <TableCell className="@max-lg/table:hidden">{formatMonth(p.fee_month)}</TableCell>
+                      <TableCell className="@max-lg/table:hidden">{PAYMENT_MODE_LABEL[p.mode] ?? p.mode}</TableCell>
                       <TableCell className="text-right tabular-nums">{formatMoney(p.amount)}</TableCell>
                     </TableRow>
                   ))
@@ -334,6 +351,27 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
           </CardContent>
         </Card>
 
+        <Card className="xl:col-span-3">
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
+            <CardTitle>Attendance in {formatMonth(`${month}-01`)}</CardTitle>
+            <Link href="/attendance/month" className={buttonVariants({ variant: "outline", size: "sm" })}>
+              Open the register
+            </Link>
+          </CardHeader>
+          <CardContent className="grid gap-x-10 gap-y-6 lg:grid-cols-2">
+            <AttendanceCalendar month={month} marks={thisMonth?.marks ?? {}} today={today} />
+            <div className="grid content-start gap-6">
+              <AttendanceTotal present={thisMonth?.present ?? 0} absent={thisMonth?.absent ?? 0} />
+              {attendance?.length ? (
+                <div>
+                  <h3 className="text-base font-semibold">Month by month</h3>
+                  <AttendanceMonths rows={attendance} />
+                </div>
+              ) : null}
+            </div>
+          </CardContent>
+        </Card>
+
         <StudentLoginCard
           studentId={student.id}
           studentCode={student.student_code}
@@ -341,9 +379,9 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
           canManage={isStaff}
         />
 
-        <Card className="lg:col-span-2">
+        <Card className="xl:col-span-2">
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-            <CardTitle>Kit &amp; stock given</CardTitle>
+            <CardTitle>Kit given or sold</CardTitle>
             {isStaff ? (
               <RecordStockTxnDialog
                 items={items ?? []}
@@ -352,7 +390,7 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
                 defaultType="sale"
                 isAdmin={isAdmin}
                 today={today}
-                trigger={<Button size="sm" variant="outline">Sell / issue item</Button>}
+                trigger={<Button size="sm" variant="outline">Give or sell item</Button>}
               />
             ) : null}
           </CardHeader>
@@ -360,9 +398,9 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Date</TableHead>
+                  <TableHead className="@max-lg/table:hidden">Date</TableHead>
                   <TableHead>Item</TableHead>
-                  <TableHead>Type</TableHead>
+                  <TableHead className="@max-lg/table:hidden">Type</TableHead>
                   <TableHead className="text-right">Qty</TableHead>
                   <TableHead className="text-right">Amount</TableHead>
                 </TableRow>
@@ -371,20 +409,21 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
                 {(stock ?? []).length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={5} className="h-16 text-center text-muted-foreground">
-                      Nothing issued or sold to this student.
+                      Nothing given or sold to this student.
                     </TableCell>
                   </TableRow>
                 ) : (
                   (stock ?? []).map((x) => (
                     <TableRow key={x.id} className={x.voided ? "opacity-60" : undefined}>
-                      <TableCell>{formatDate(x.txn_date)}</TableCell>
+                      <TableCell className="@max-lg/table:hidden">{formatDate(x.txn_date)}</TableCell>
                       <TableCell>
                         <Link href={`/stock/${x.item_id}`} className="hover:underline">
                           {x.item_name}
                         </Link>{" "}
+                        <span className="block text-muted-foreground @lg/table:hidden">{formatDate(x.txn_date)}</span>
                         {x.voided ? <VoidedBadge /> : null}
                       </TableCell>
-                      <TableCell>{STOCK_TXN_LABEL[x.txn_type] ?? x.txn_type}</TableCell>
+                      <TableCell className="@max-lg/table:hidden">{STOCK_TXN_LABEL[x.txn_type] ?? x.txn_type}</TableCell>
                       <TableCell className="text-right tabular-nums">
                         {Math.abs(x.qty_change)} {x.unit}
                       </TableCell>

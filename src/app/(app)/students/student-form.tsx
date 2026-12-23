@@ -26,8 +26,8 @@ export function StudentForm({
     <ActionForm action={action} className="max-w-3xl">
       {student ? <input type="hidden" name="id" value={student.id} /> : null}
 
-      <fieldset className="grid gap-4 rounded-xl border p-4 sm:grid-cols-2">
-        <legend className="px-1 text-sm font-medium">Student</legend>
+      <fieldset className="grid gap-5 rounded-xl border bg-card p-5 sm:grid-cols-2">
+        <legend className="rounded-md bg-card px-2 text-lg font-semibold">Student</legend>
         <Field name="full_name" label="Full name" required>
           <Input id="full_name" name="full_name" defaultValue={student?.full_name} required />
         </Field>
@@ -46,7 +46,7 @@ export function StudentForm({
             ))}
           </NativeSelect>
         </Field>
-        <Field name="fee_override" label="Custom monthly fee" hint="Leave blank to use the training type's standard fee.">
+        <Field name="fee_override" label="Different monthly fee (₹)" hint="Leave blank for the normal fee.">
           <Input id="fee_override" name="fee_override" type="number" min={0} step="0.01" inputMode="decimal" defaultValue={student?.fee_override ?? ""} />
         </Field>
         <Field name="join_date" label="Joining date" required>
@@ -60,15 +60,15 @@ export function StudentForm({
         </Field>
       </fieldset>
 
-      <fieldset className="grid gap-4 rounded-xl border p-4 sm:grid-cols-2">
-        <legend className="px-1 text-sm font-medium">Father / guardian</legend>
-        <Field name="guardian_name" label="Father / guardian name" required>
+      <fieldset className="grid gap-5 rounded-xl border bg-card p-5 sm:grid-cols-2">
+        <legend className="rounded-md bg-card px-2 text-lg font-semibold">Parent / guardian</legend>
+        <Field name="guardian_name" label="Parent / guardian name" required>
           <Input id="guardian_name" name="guardian_name" defaultValue={student?.guardian_name} required />
         </Field>
         <Field name="guardian_phone" label="Phone" required>
           <Input id="guardian_phone" name="guardian_phone" type="tel" inputMode="tel" defaultValue={student?.guardian_phone} required />
         </Field>
-        <Field name="alt_phone" label="Alternate phone">
+        <Field name="alt_phone" label="Other phone">
           <Input id="alt_phone" name="alt_phone" type="tel" inputMode="tel" defaultValue={student?.alt_phone ?? ""} />
         </Field>
         <Field name="email" label="Email">
@@ -78,17 +78,17 @@ export function StudentForm({
           <Textarea id="address" name="address" rows={2} defaultValue={student?.address ?? ""} />
         </Field>
         <label className="flex items-start gap-2 text-sm sm:col-span-2">
-          <input type="checkbox" name="guardian_consent" defaultChecked={student?.guardian_consent} className="mt-0.5 size-4" />
+          <input type="checkbox" name="guardian_consent" defaultChecked={student?.guardian_consent} className="mt-0.5 size-5 accent-primary" />
           <span>
-            Guardian has agreed to the academy storing these details for training and fee records.
+            Guardian has agreed to the academy storing these details for training and fees.
             <span className="block text-xs text-muted-foreground">Recommended for minors under India&apos;s DPDP Act 2023.</span>
           </span>
         </label>
       </fieldset>
 
       {!student ? (
-        <fieldset className="grid gap-4 rounded-xl border p-4 sm:grid-cols-2">
-          <legend className="px-1 text-sm font-medium">Student login (optional)</legend>
+        <fieldset className="grid gap-5 rounded-xl border bg-card p-5 sm:grid-cols-2">
+          <legend className="rounded-md bg-card px-2 text-lg font-semibold">Student login (optional)</legend>
           <p className="text-sm text-muted-foreground sm:col-span-2">
             Give the student (or parent) a Login ID and password so they can check their own fees, payments and receipts. They
             can&apos;t see other students. Leave the password empty to skip — you can create the login later from the student&apos;s page.

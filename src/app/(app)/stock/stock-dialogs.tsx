@@ -27,11 +27,11 @@ export type StockItemOption = {
 export type StudentOption = { id: string; label: string };
 
 const TYPE_OPTIONS: { value: StockTxnType; label: string; hint: string }[] = [
-  { value: "stock_in", label: "Stock in (purchase)", hint: "New stock received. Adds to the balance." },
-  { value: "issue", label: "Issue", hint: "Given to a student or coach. Reduces the balance." },
-  { value: "sale", label: "Sale", hint: "Sold to a student or walk-in buyer. Reduces the balance." },
-  { value: "usage", label: "Usage (academy use)", hint: "Used up in training. Reduces the balance." },
-  { value: "adjustment", label: "Adjustment (admin)", hint: "Correct the balance after a count. Note required." },
+  { value: "stock_in", label: "Received (new stock came in)", hint: "Adds to the number in stock." },
+  { value: "issue", label: "Given (free)", hint: "Given to a student or coach. Takes away from stock." },
+  { value: "sale", label: "Sold", hint: "Sold to a student or anyone else. Takes away from stock." },
+  { value: "usage", label: "Used in training", hint: "Used up by the academy. Takes away from stock." },
+  { value: "adjustment", label: "Correction (admin)", hint: "Fix the number after counting. Say why in the notes." },
 ];
 
 /** Record a stock movement: stock in, issue, sale, usage, or (admin) adjustment. */
@@ -56,13 +56,13 @@ export function RecordStockTxnDialog({
 }) {
   return (
     <FormDialog
-      title="Record stock movement"
-      description="Stock in, issue, sale or usage. The balance updates straight away."
+      title="Stock in or out"
+      description="Record items you received, gave, sold or used."
       action={recordStockTxn}
       trigger={
         trigger ?? (
           <Button variant="outline">
-            <ArrowLeftRightIcon /> Record movement
+            <ArrowLeftRightIcon /> Stock in or out
           </Button>
         )
       }
@@ -147,11 +147,11 @@ function StockTxnFields({
             item.balance <= 0 ? "font-medium text-red-700 dark:text-red-400" : "text-muted-foreground",
           )}
         >
-          Available: {item.balance} {item.unit}
+          In stock: {item.balance} {item.unit}
         </p>
       ) : null}
 
-      <Field name="txn_type" label="Type" hint={types.find((t) => t.value === type)?.hint} required>
+      <Field name="txn_type" label="What happened?" hint={types.find((t) => t.value === type)?.hint} required>
         <NativeSelect
           id="txn_type"
           name="txn_type"
@@ -170,7 +170,7 @@ function StockTxnFields({
       <div className="grid grid-cols-2 gap-3">
         <Field
           name="quantity"
-          label={unit ? `Quantity (${unit})` : "Quantity"}
+          label={unit ? `How many (${unit})` : "How many"}
           hint={type === "adjustment" ? "Use − to reduce, e.g. -3" : undefined}
           required
         >
@@ -194,7 +194,7 @@ function StockTxnFields({
       {showPrice ? (
         <Field
           name="unit_price"
-          label={type === "sale" ? "Sale price per unit (₹)" : "Cost per unit (₹)"}
+          label={type === "sale" ? "Price for one (₹)" : "Cost of one (₹)"}
           hint={
             defaultPrice != null
               ? `Leave blank to use ${formatMoney(defaultPrice)} (item's ${type === "sale" ? "sale" : "cost"} price).`
@@ -212,7 +212,7 @@ function StockTxnFields({
           <Field
             name="student_id"
             label="Student"
-            hint={type === "sale" ? "Optional — leave blank for a walk-in buyer." : "Or fill in “Issued to” below."}
+            hint={type === "sale" ? "Optional — leave blank for a buyer who is not a student." : "Or fill in “Given to” below."}
           >
             <NativeSelect id="student_id" name="student_id" className="w-full" defaultValue="">
               <NativeSelectOption value="">— None —</NativeSelectOption>
@@ -227,7 +227,7 @@ function StockTxnFields({
       ) : null}
 
       {showIssuedTo ? (
-        <Field name="issued_to" label="Issued to" hint="Coach or staff name">
+        <Field name="issued_to" label="Given to" hint="Coach or staff name">
           <Input id="issued_to" name="issued_to" maxLength={120} />
         </Field>
       ) : null}
@@ -254,7 +254,7 @@ function StockTxnFields({
           rows={2}
           maxLength={1000}
           required={type === "adjustment"}
-          placeholder={type === "adjustment" ? "Why is the balance being corrected?" : undefined}
+          placeholder={type === "adjustment" ? "Why does the number need fixing?" : undefined}
         />
       </Field>
 
@@ -322,7 +322,7 @@ export function StockItemDialog({ item, trigger }: { item?: StockItemRow; trigge
             defaultValue={item?.cost_price ?? ""}
           />
         </Field>
-        <Field name="sale_price" label="Sale price (₹)">
+        <Field name="sale_price" label="Selling price (₹)">
           <Input
             id="sale_price"
             name="sale_price"
@@ -334,7 +334,7 @@ export function StockItemDialog({ item, trigger }: { item?: StockItemRow; trigge
           />
         </Field>
       </div>
-      <Field name="reorder_level" label="Reorder level" hint="Shown as low stock at or below this number.">
+      <Field name="reorder_level" label="Tell me when stock falls to" hint="The item is marked “Low stock” at this number.">
         <Input
           id="reorder_level"
           name="reorder_level"
@@ -350,7 +350,7 @@ export function StockItemDialog({ item, trigger }: { item?: StockItemRow; trigge
       </Field>
       {item ? (
         <label className="flex items-start gap-2 text-sm">
-          <input type="checkbox" name="active" defaultChecked={item.active} className="mt-0.5 size-4" />
+          <input type="checkbox" name="active" defaultChecked={item.active} className="mt-0.5 size-5 accent-primary" />
           <span>
             Active
             <span className="block text-xs text-muted-foreground">Inactive items are hidden from lists. History is kept.</span>

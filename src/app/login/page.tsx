@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { RugbyBallIcon } from "lucide-react";
+import { BrandMark } from "@/components/brand-mark";
 import { SetupNotice } from "@/components/setup-notice";
+import { BRAND_NAME } from "@/lib/brand";
 import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
 import { Button } from "@/components/ui/button";
 import { signOut } from "./actions";
@@ -17,14 +19,14 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const inactive = sp.inactive === "1";
 
   return (
-    <main className="grid min-h-dvh place-items-center bg-muted/40 p-4">
+    <main className="grid min-h-dvh place-items-center p-4">
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-2 grid size-12 place-items-center rounded-xl bg-primary text-2xl">
-            <RugbyBallIcon />
-          </div>
-          <CardTitle className="text-xl">Cricket Academy</CardTitle>
-          <CardDescription>Staff and students sign in here.</CardDescription>
+          <BrandMark className="mx-auto mb-2 h-36" />
+          <CardTitle className="text-2xl font-bold">
+            <h1>{BRAND_NAME}</h1>
+          </CardTitle>
+          <CardDescription className="text-base">Staff, students and parents sign in here.</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">
           {inactive ? (
@@ -40,8 +42,11 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             </Alert>
           ) : null}
           <LoginForm next={next} />
-          <p className="text-center text-xs text-muted-foreground">
-            No login yet? Ask the academy office to create one for you.
+          <p className="text-center text-sm text-muted-foreground">
+            No login yet? Ask the academy office to create one for you.{" "}
+            <Link href="/welcome#join" className="font-semibold text-primary underline underline-offset-4">
+              How to join
+            </Link>
           </p>
         </CardContent>
       </Card>

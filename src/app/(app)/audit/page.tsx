@@ -9,25 +9,14 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { requireRole } from "@/lib/auth";
 import type { Json } from "@/lib/database.types";
 import { createClient } from "@/lib/supabase/server";
+import { ACTIONS, TABLES } from "./labels";
 import { AuditTable, type AuditChange, type AuditEntry } from "./audit-table";
 
-export const metadata: Metadata = { title: "Audit log" };
+export const metadata: Metadata = { title: "Activity log" };
 
 const LIMIT = 200;
 const IST_OFFSET = "+05:30";
 
-const TABLES: Record<string, string> = {
-  students: "Student",
-  fee_records: "Fee record",
-  payments: "Payment",
-  discounts: "Discount",
-  stock_items: "Stock item",
-  stock_transactions: "Stock movement",
-  training_types: "Training type",
-  academy_settings: "Academy settings",
-  profiles: "User",
-};
-const ACTIONS: Record<string, string> = { INSERT: "Added", UPDATE: "Changed", DELETE: "Deleted" };
 const IGNORED_FIELDS = new Set(["updated_at"]);
 
 const isDate = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
@@ -108,8 +97,8 @@ export default async function AuditPage({ searchParams }: PageProps<"/audit">) {
   return (
     <>
       <PageHeader
-        title="Audit log"
-        description={`Who changed what, and when. Shows the latest ${LIMIT} changes${filtered ? " matching the filters" : ""}. Tap a change to see before and after.`}
+        title="Activity log"
+        description={`Who changed what, and when. Shows the latest ${LIMIT} changes${filtered ? " matching the filters" : ""}. Press a change to see before and after.`}
       />
 
       <form method="get" action="/audit" className="mb-4 flex flex-wrap items-end gap-3">
@@ -132,8 +121,8 @@ export default async function AuditPage({ searchParams }: PageProps<"/audit">) {
           <Label htmlFor="to">To</Label>
           <Input id="to" name="to" type="date" defaultValue={to} className="w-44" />
         </div>
-        <Button type="submit" size="sm" className="h-8">
-          Filter
+        <Button type="submit">
+          Show
         </Button>
         {filtered ? (
           <Link href="/audit" className={buttonVariants({ variant: "ghost", size: "sm" })}>
@@ -144,7 +133,7 @@ export default async function AuditPage({ searchParams }: PageProps<"/audit">) {
 
       {error ? (
         <Alert variant="destructive">
-          <AlertDescription>Could not load the audit log: {error.message}</AlertDescription>
+          <AlertDescription>Could not load the activity log: {error.message}</AlertDescription>
         </Alert>
       ) : (
         <AuditTable entries={entries} filename={filename} />

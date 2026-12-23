@@ -21,7 +21,7 @@ export default async function PortalPayments() {
     <>
       <PortalTitle
         title="Payments & receipts"
-        subtitle={payments.length ? `${payments.length} payment(s) · ${formatMoney(total)} in total` : undefined}
+        subtitle={payments.length ? `${payments.length} ${payments.length === 1 ? "payment" : "payments"} · ${formatMoney(total)} in total` : undefined}
       />
 
       {payments.length === 0 ? (

@@ -37,8 +37,8 @@ export async function generateFees(_prev: ActionState, formData: FormData): Prom
   const n = Number(count ?? 0);
   return success(
     n === 0
-      ? `All active students already have a fee record for ${month}.`
-      : `Created ${n} fee record${n === 1 ? "" : "s"} for ${month}.`,
+      ? `All active students already have a fee for ${month}.`
+      : `Created ${n} fee${n === 1 ? "" : "s"} for ${month}.`,
   );
 }
 
@@ -58,7 +58,7 @@ export async function createFeeRecord(_prev: ActionState, formData: FormData): P
   if (error) return failure(friendlyDbError(error));
 
   revalidateMoneyPages();
-  return success(`Fee record added for ${formatMonth(data?.fee_month ?? parsed.data.month)}.`);
+  return success(`Fee added for ${formatMonth(data?.fee_month ?? parsed.data.month)}.`);
 }
 
 export async function recordPayment(_prev: ActionState, formData: FormData): Promise<PaymentActionState> {
@@ -99,7 +99,7 @@ export async function voidPayment(_prev: ActionState, formData: FormData): Promi
   if (error) return failure(friendlyDbError(error));
 
   revalidateMoneyPages();
-  return success("Payment voided. The fee balance has been updated.");
+  return success("Payment cancelled. The amount due has been updated.");
 }
 
 export async function voidFeeRecord(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -113,5 +113,5 @@ export async function voidFeeRecord(_prev: ActionState, formData: FormData): Pro
   if (error) return failure(friendlyDbError(error));
 
   revalidateMoneyPages();
-  return success("Fee record voided.");
+  return success("Fee cancelled.");
 }

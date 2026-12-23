@@ -1,21 +1,25 @@
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,500;0,700;1,300;1,500&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap');
-
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
 
+/* Slightly larger small text than Tailwind's default: easier to read on phones. */
+@theme {
+  --text-xs: 0.875rem;
+  --text-sm: 1rem;
+  --text-base: 1.0625rem;
+}
+
 @theme inline {
   --color-background: var(--background);
+  --color-navy: var(--navy);
+  --color-gold: var(--gold);
+  --color-gold-foreground: var(--navy);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-body);
+  --font-sans: var(--font-mukta);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-heading);
-  --shadow-sm: var(--shadow-sm);
-  --shadow-md: var(--shadow-md);
-  --shadow-lg: var(--shadow-lg);
-  --shadow-xl: var(--shadow-xl);
+  --font-heading: var(--font-mukta);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -55,87 +59,48 @@
 }
 
 :root {
-  --background: #F0FDFA;
-  --foreground: #134E4A;
-  --card: #FFFFFF;
-  --card-foreground: #134E4A;
-  --popover: #FFFFFF;
-  --popover-foreground: #134E4A;
-  --primary: #0D9488;
-  --primary-foreground: #FFFFFF;
-  --secondary: #2DD4BF;
-  --secondary-foreground: #000000;
-  --muted: #E8F1F4;
-  --muted-foreground: #475569;
-  --accent: #D97706;
-  --accent-foreground: #FFFFFF;
-  --destructive: #DC2626;
-  --destructive-foreground: #FFFFFF;
-  --border: #5EEAD4;
-  --input: #E2E8F0;
-  --ring: #0D9488;
-  --chart-1: #0D9488;
-  --chart-2: #2DD4BF;
-  --chart-3: #D97706;
-  --chart-4: #134E4A;
-  --chart-5: #5EEAD4;
-  --radius: 0.625rem;
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
-  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
-  --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
-  --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
-  --shadow-xl: 0 20px 25px rgba(0,0,0,0.15);
-  --sidebar: #F0FDFA;
-  --sidebar-foreground: #134E4A;
-  --sidebar-primary: #0D9488;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #E8F1F4;
-  --sidebar-accent-foreground: #134E4A;
-  --sidebar-border: #5EEAD4;
-  --sidebar-ring: #0D9488;
-  --font-body: "Crimson Pro", serif;
-  --font-heading: "Cormorant Garamond", serif;
-}
+  /* KGR Academy: cricket blue on cool white. Red is kept for money owed and errors. */
+  --background: #f4f6fb;
+  --foreground: #14203a;
+  --card: #ffffff;
+  --card-foreground: #14203a;
+  --popover: #ffffff;
+  --popover-foreground: #14203a;
+  --primary: #1b46a8;
+  --primary-foreground: #ffffff;
+  --secondary: #e4ebf9;
+  --secondary-foreground: #17357c;
+  --muted: #edf0f7;
+  --muted-foreground: #515c75;
+  --accent: #e4ebf9;
+  --accent-foreground: #17357c;
+  --destructive: #b42318;
+  --border: #d9dfeb;
+  --input: #8a95ab;
+  --ring: #1b46a8;
+  --chart-1: #1b46a8;
+  --chart-2: #6f8fd6;
+  --chart-3: #cf3a26;
+  --chart-4: #14203a;
+  --chart-5: #b9c7e8;
+  --radius: 0.75rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #14203a;
+  --sidebar-primary: #1b46a8;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e4ebf9;
+  --sidebar-accent-foreground: #17357c;
+  --sidebar-border: #d9dfeb;
+  --sidebar-ring: #1b46a8;
 
-.dark {
-  --background: #0B2A28;
-  --foreground: #E8F1F4;
-  --card: #134E4A;
-  --card-foreground: #E8F1F4;
-  --popover: #134E4A;
-  --popover-foreground: #E8F1F4;
-  --primary: #2DD4BF;
-  --primary-foreground: #000000;
-  --secondary: #0D9488;
-  --secondary-foreground: #FFFFFF;
-  --muted: #134E4A;
-  --muted-foreground: #5EEAD4;
-  --accent: #D97706;
-  --accent-foreground: #000000;
-  --destructive: #DC2626;
-  --destructive-foreground: #FFFFFF;
-  --border: #1F6E66;
-  --input: #1F6E66;
-  --ring: #2DD4BF;
-  --chart-1: #0D9488;
-  --chart-2: #2DD4BF;
-  --chart-3: #D97706;
-  --chart-4: #134E4A;
-  --chart-5: #5EEAD4;
-  --sidebar: #0B2A28;
-  --sidebar-foreground: #E8F1F4;
-  --sidebar-primary: #2DD4BF;
-  --sidebar-primary-foreground: #000000;
-  --sidebar-accent: #134E4A;
-  --sidebar-accent-foreground: #E8F1F4;
-  --sidebar-border: #1F6E66;
-  --sidebar-ring: #2DD4BF;
+  /* From the logo: navy for the admin menu, gold for counts and highlights. */
+  --navy: #071c5c;
+  --gold: #f2b02e;
+
+  /* Student portal */
+  --portal-pitch: #17357c;
+  --portal-pitch-2: #1b46a8;
+  --portal-ball: #cf3a26;
 }
 
 @layer base {
@@ -152,21 +117,180 @@
     @apply font-sans;
   }
 }
-/* ---------------------------------------------------------------------------
-   Student portal theme — cricket-pitch green, warm off-white background.
-   Scoped to the portal so the staff app keeps its neutral look.
-   --------------------------------------------------------------------------- */
-.portal-theme {
-  --background: oklch(0.985 0.006 150);
-  --card: oklch(1 0 0);
-  --primary: oklch(0.47 0.12 155);
-  --primary-foreground: oklch(0.99 0 0);
-  --ring: oklch(0.6 0.12 155);
-  --muted: oklch(0.955 0.012 150);
-  --accent: oklch(0.94 0.035 155);
-  --accent-foreground: oklch(0.3 0.08 155);
-  --radius: 0.9rem;
-  --portal-pitch: oklch(0.36 0.09 158);
-  --portal-pitch-2: oklch(0.5 0.13 150);
-  --portal-ball: oklch(0.58 0.2 28);
+
+/* Opening animation (components/splash). Hidden unless <html> has data-splash. */
+#splash {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--background);
+  transition: opacity 400ms ease-out;
+}
+html[data-splash] {
+  overflow: hidden;
+}
+html[data-splash] #splash {
+  display: block;
+}
+html[data-splash="out"] #splash {
+  opacity: 0;
+  pointer-events: none;
+}
+@media print {
+  html[data-splash] #splash {
+    display: none;
+  }
+}
+
+/* Public page banner (app/welcome/hero-logo): the still logo waits, in case the 3D one is about to start. */
+.hero-logo-still {
+  animation: hero-logo-still-in 300ms ease-out 2.5s backwards;
+}
+.hero-logo[data-state="still"] .hero-logo-still {
+  animation-delay: 0s;
+}
+.hero-logo[data-state="playing"] .hero-logo-still {
+  visibility: hidden;
+}
+@keyframes hero-logo-still-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Public page top bar: solid blue, but see-through at the very top where the browser supports it. */
+.welcome-bar {
+  background: #0f3596;
+}
+@supports (animation-timeline: scroll()) {
+  .welcome-bar {
+    animation: welcome-bar linear both;
+    animation-timeline: scroll();
+    animation-range: 0 80px;
+  }
+}
+@keyframes welcome-bar {
+  from {
+    background: transparent;
+  }
+  to {
+    background: #0f3596;
+    box-shadow: 0 4px 16px rgb(7 28 92 / 0.25);
+  }
+}
+
+/* Page loading screen (components/logo-loader). Both faces are the same logo, so half a turn loops cleanly. */
+.logo-loader {
+  animation: logo-loader-in 200ms ease-out 150ms backwards;
+}
+.logo-flip {
+  display: grid;
+  transform-style: preserve-3d;
+  animation: logo-flip 1.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+.logo-flip > * {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+}
+.logo-flip > :last-child {
+  transform: rotateY(180deg);
+}
+@keyframes logo-flip {
+  from {
+    transform: perspective(700px) rotateY(0deg);
+  }
+  80%, to {
+    transform: perspective(700px) rotateY(180deg);
+  }
+}
+@keyframes logo-loader-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Saved / updated / problem messages (components/ui/sonner). */
+[data-sonner-toaster] .cn-toast[data-styled="true"] {
+  gap: 12px;
+  font-family: var(--font-mukta), sans-serif;
+  font-size: 1rem;
+  box-shadow: 0 8px 28px rgb(20 32 58 / 0.18);
+}
+[data-sonner-toaster] .cn-toast[data-type="success"] {
+  border-color: #a7dcc0;
+}
+[data-sonner-toaster] .cn-toast[data-type="error"] {
+  border-color: #f1b9b3;
+}
+[data-sonner-toaster] .cn-toast[data-styled="true"] [data-title] {
+  font-weight: 600;
+  line-height: 1.4;
+}
+[data-sonner-toaster] .cn-toast[data-styled="true"] [data-icon] {
+  width: 32px;
+  height: 32px;
+  margin: 0;
+}
+[data-sonner-toaster] .cn-toast[data-styled="true"] [data-button] {
+  height: 40px;
+  padding-inline: 14px;
+  border-radius: 8px;
+  background: var(--primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.toast-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: #ffffff;
+  animation: toast-icon-in 300ms cubic-bezier(0.22, 1, 0.36, 1) 100ms backwards;
+}
+.toast-icon svg {
+  width: 20px;
+  height: 20px;
+  margin: 0 !important;
+}
+.toast-icon path {
+  stroke-dasharray: 1;
+  animation: toast-icon-draw 300ms ease-out 260ms backwards;
+}
+.toast-icon-success {
+  background: #047857;
+}
+.toast-icon-error {
+  background: var(--destructive);
+}
+.toast-icon-warning {
+  background: #b45309;
+}
+.toast-icon-info {
+  background: var(--primary);
+}
+@keyframes toast-icon-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes toast-icon-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  .logo-flip {
+    animation: none !important;
+  }
+  .toast-icon, .toast-icon path, .hero-logo-still {
+    animation: none !important;
+  }
 }

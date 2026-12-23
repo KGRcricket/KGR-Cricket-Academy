@@ -1,6 +1,6 @@
-# 🏏 Cricket Academy Management
+# KGR Academy
 
-A web app for a single cricket academy to manage **students, monthly fees, discounts, stock and reports**. It's built from `Cricket_Academy_Management_BRD.docx` and runs entirely on **free** tools and free hosting tiers (see `../TECH_STACK.md`).
+The web app for KGR Academy, a cricket academy, to manage **students, monthly fees, discounts, stock and reports**. It's built from `Cricket_Academy_Management_BRD.docx` and runs entirely on **free** tools and free hosting tiers (see `../TECH_STACK.md`).
 
 Staff can use it from a phone, tablet or laptop browser.
 
@@ -64,7 +64,7 @@ npm run dev                  # http://localhost:3000
 Sign in as the admin, then:
 1. **Settings:** set the academy name and the Regular / Special monthly fees. The defaults are placeholders: ₹1,500 and ₹3,000.
 2. **Students:** add students.
-3. **Fees:** click **Generate fees** for the month, then record payments.
+3. **Fees:** press **Create fees** for the month, then record payments.
 
 ## 3. Deploy (free)
 
@@ -111,13 +111,24 @@ Do a test restore every few months.
 | Void payments, fee records, stock entries | ✅ | | |
 | Stock adjustments | ✅ | | |
 | Settings, users, audit log | ✅ | | |
+| Add, change or remove a student's photo | ✅ | ✅ | |
+| Mark attendance (present / absent), today or earlier | ✅ | ✅ | |
+
+Everyone above can see attendance and download the monthly register; students and parents see only their own, at `/portal/attendance`.
+
+Students and parents can change their own photo too. Photos are private: they are kept in the database (`student_photos`), shown only to
+the academy's users and that student, and included in the nightly backup.
+
+Each role has its own menu and home page. Admins get totals, approvals and today's money. Staff get "find a student and take
+payment". Read-only users get reports. Students and parents get their own pages at `/portal`. The menus are in
+`src/components/shell/menu.ts` and the home pages in `src/app/(app)/dashboard/` and `src/app/portal/page.tsx`.
 
 ## Decisions made for the BRD's open questions
 These can be changed later. They are listed so the academy can confirm them.
 
 1. **Logins:** each staff member has their own login, so the audit log shows who did what.
 2. **Partial payments:** the unpaid balance stays on its own month and is shown as **arrears**. It isn't moved into the next month's fee.
-3. **Fee generation:** fee records are created automatically at 05:35 IST on the 1st of each month, and can also be created any time with **Generate fees**. Generating twice never creates duplicates.
+3. **Fee generation:** fee records are created automatically at 05:35 IST on the 1st of each month, and can also be created any time with **Create fees**. Doing it twice never creates duplicates.
 4. **Fee changes:** changing a training type's fee affects **future** months only. Existing fee records keep the fee they were created with.
 5. **Discounts:** a discount covers a month range. A pending discount has no effect until an admin approves it.
 6. **Stock sales:** sales to students are cash sales recorded in stock. They are **not** added to fee dues.
@@ -137,6 +148,22 @@ npm run db:types     # regenerate DB types from your linked project (compare wit
 ```
 
 To change the database, add a **new** file in `supabase/migrations/` and never edit one that has already been pushed. Then add a test in `tests/db/` and run `npm run db:push`.
+
+### Look and wording
+
+The design rules (colours, font, sizes, words to use) are in `design-system/kgr-academy/MASTER.md`. The product name is in
+`src/lib/brand.ts`, the logo in `public/logo.svg` (browser tab: `src/app/icon.svg`). The name on receipts and in the menu
+comes from **Settings → Academy name**.
+
+The opening animation is in `src/components/splash/`. It plays once per browser tab, can be skipped with a tap or any key, and
+is left out for people who turned on "reduce motion". To remove it, delete the `<script>` and `<Splash />` lines in
+`src/app/layout.tsx`.
+
+### Public page
+
+Visitors who are not signed in see `/welcome`. Put the phone number, address and timings in `src/lib/contact.ts`; `phone`
+turns on the call button, `whatsapp` the WhatsApp button and `mapUrl` the Directions button. The gallery photos are in `src/app/welcome/gallery/` and listed
+in `PHOTOS` in `src/app/welcome/page.tsx`. The picture shown when the link is shared is `src/app/welcome/opengraph-image.png`.
 
 ### Project layout
 ```

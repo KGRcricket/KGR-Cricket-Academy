@@ -48,12 +48,12 @@ export function ExportButtons<T>({
   }
 
   return (
-    <div className="flex gap-2">
+    <div className="flex flex-wrap gap-2">
       <Button variant="outline" size="sm" onClick={exportCsv} disabled={!rows.length}>
-        <DownloadIcon /> CSV
+        <DownloadIcon /> Download CSV
       </Button>
       <Button variant="outline" size="sm" onClick={exportXlsx} disabled={!rows.length}>
-        <DownloadIcon /> Excel
+        <DownloadIcon /> Download Excel
       </Button>
     </div>
   );

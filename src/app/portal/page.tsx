@@ -1,145 +1,159 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRightIcon, CalendarIcon, IndianRupeeIcon, PartyPopperIcon, ReceiptTextIcon, ShirtIcon, UserRoundIcon } from "lucide-react";
-import { ACADEMY_TZ, currentMonthKey, formatDate, formatMoney, formatMonth, PAYMENT_MODE_LABEL } from "@/lib/format";
+import { ArrowRightIcon, CircleCheckIcon, MapPinIcon, PhoneIcon, ReceiptTextIcon, ShirtIcon } from "lucide-react";
+import { AttendanceTotal } from "@/components/attendance-view";
+import { StudentPhotoButton } from "@/components/photo-editor";
+import { buttonVariants } from "@/components/ui/button";
+import { CONTACT } from "@/lib/contact";
+import { currentMonthKey, formatDate, formatMoney, formatMonth, greeting, PAYMENT_MODE_LABEL } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import groundPhoto from "../welcome/gallery/ground.jpg";
 import { getPortalData } from "./data";
-import { LinkRow, Panel, ProgressBar, StatusPill } from "./ui";
+import { SeasonOvers } from "./season";
+import { LinkRow, Panel } from "./ui";
 
 export const metadata: Metadata = { title: "Home" };
 
-function greeting() {
-  const hour = Number(new Intl.DateTimeFormat("en-IN", { timeZone: ACADEMY_TZ, hour: "numeric", hourCycle: "h23" }).format(new Date()));
-  return hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
-}
-
 export default async function PortalHome() {
-  const { student, fees, payments, kit } = await getPortalData();
+  const { student, photo, fees, payments, kit, attendance } = await getPortalData();
   if (!student) notFound();
 
-  const firstName = student.full_name.split(/\s+/)[0];
   const due = fees.filter((f) => f.outstanding > 0).sort((a, b) => a.fee_month.localeCompare(b.fee_month));
-  const thisMonth = fees.find((f) => f.fee_month.startsWith(currentMonthKey()));
-  const totalPaid = payments.reduce((s, p) => s + Number(p.amount), 0);
   const nextDue = due[0];
+  const month = currentMonthKey();
+  const thisMonth = attendance.find((a) => a.month.startsWith(month));
+  const owes = student.outstanding > 0;
 
   return (
     <>
-      <div className="mb-5">
-        <p className="text-sm text-muted-foreground">{greeting()},</p>
-        <h1 className="text-2xl font-bold tracking-tight md:text-3xl">{firstName} 👋</h1>
-      </div>
-
-      {/* Hero: what do I owe right now? */}
-      <section className="relative mb-5 overflow-hidden rounded-3xl bg-[linear-gradient(135deg,var(--portal-pitch),var(--portal-pitch-2))] p-5 text-white shadow-lg md:p-7">
-        <div aria-hidden className="pointer-events-none absolute -top-10 -right-10 size-44 rounded-full border-[14px] border-white/10" />
-        <div aria-hidden className="pointer-events-none absolute right-16 -bottom-16 size-32 rounded-full border-[10px] border-white/10" />
-        {student.outstanding > 0 ? (
-          <>
-            <p className="text-sm text-white/80">Amount due</p>
-            <p className="mt-1 text-4xl font-bold tabular-nums md:text-5xl">{formatMoney(student.outstanding)}</p>
-            <p className="mt-2 text-sm text-white/85">
-              For {due.map((f) => formatMonth(f.fee_month)).join(", ")}
-              {nextDue?.due_date ? ` · due by ${formatDate(nextDue.due_date)}` : ""}
-            </p>
-            <p className="mt-4 max-w-md text-xs text-white/75">Please pay at the academy office (cash, UPI or bank transfer). Your receipt will appear here.</p>
-          </>
-        ) : (
-          <div className="flex items-start gap-4">
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/15">
-              <PartyPopperIcon className="size-6" />
-            </span>
-            <div>
-              <p className="text-2xl font-bold md:text-3xl">All paid up!</p>
-              <p className="mt-1 text-sm text-white/85">Nothing is due right now. Thank you.</p>
+      {/* Player card: who this is, and what they owe right now. */}
+      <section className="relative isolate mb-6 overflow-hidden rounded-2xl bg-navy text-white">
+        <Image src={groundPhoto} alt="" fill preload sizes="100vw" className="-z-20 object-cover object-[50%_60%]" />
+        <div className="absolute inset-0 -z-10 bg-linear-to-r from-navy from-20% via-navy/75 to-navy/15 max-lg:bg-linear-to-b max-lg:from-navy/80 max-lg:to-navy/60" />
+        <div className="grid gap-6 p-5 md:p-8 lg:grid-cols-[1fr_minmax(20rem,26rem)] lg:items-center lg:p-10">
+          <div className="flex items-center gap-4 md:gap-6">
+            <StudentPhotoButton own studentId={student.id} name={student.full_name} photo={photo} className="size-24 md:size-36" />
+            <div className="min-w-0">
+              <p className="text-base text-white/90">{greeting()}</p>
+              <h1 className="text-3xl leading-tight font-bold text-balance md:text-5xl">{student.full_name}</h1>
+              <p className="mt-2 text-base text-white/90">
+                {student.training_type} training · {student.student_code}
+              </p>
+              <p className="text-base text-white/90">Playing since {formatMonth(student.join_date)}</p>
             </div>
           </div>
-        )}
-        <Link
-          href="/portal/fees"
-          className="relative mt-5 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-[var(--portal-pitch)] hover:bg-white/90"
-        >
-          View my fees <ArrowRightIcon className="size-4" />
-        </Link>
+
+          <div className="rounded-xl bg-card p-5 text-foreground">
+            {owes ? (
+              <>
+                <p className="text-base font-semibold">You need to pay</p>
+                <p className="text-4xl font-bold text-red-700 tabular-nums md:text-5xl">{formatMoney(student.outstanding)}</p>
+                <p className="mt-1 text-base text-muted-foreground">
+                  For {due.map((f) => formatMonth(f.fee_month)).join(", ")}
+                  {nextDue?.due_date ? `. Pay by ${formatDate(nextDue.due_date)}.` : "."}
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="flex items-center gap-3 text-3xl font-bold text-emerald-700">
+                  <CircleCheckIcon className="size-8 shrink-0" /> All paid up!
+                </p>
+                <p className="mt-1 text-base text-muted-foreground">Nothing is due right now. Thank you.</p>
+              </>
+            )}
+            <Link href="/portal/fees" className={cn(buttonVariants(), "mt-4 w-full")}>
+              See my fees <ArrowRightIcon />
+            </Link>
+          </div>
+        </div>
       </section>
 
-      <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
-        <div className="grid gap-5">
-          {/* This month */}
-          <Panel title={`This month · ${formatMonth(currentMonthKey() + "-01")}`}>
-            {thisMonth ? (
-              <div className="grid gap-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm text-muted-foreground">
-                    {formatMoney(thisMonth.amount_paid)} paid of {formatMoney(thisMonth.payable)}
-                  </span>
-                  <StatusPill status={thisMonth.status} />
-                </div>
-                <ProgressBar value={thisMonth.amount_paid} max={thisMonth.payable} />
-                {thisMonth.discount_amount > 0 ? (
-                  <p className="text-xs text-muted-foreground">Includes a discount of {formatMoney(thisMonth.discount_amount)}.</p>
-                ) : null}
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">This month&apos;s fee hasn&apos;t been added yet.</p>
-            )}
-          </Panel>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Panel title="My fee scorecard" action={<span className="text-base text-muted-foreground tabular-nums">{formatMoney(student.monthly_fee)} a month</span>}>
+          <SeasonOvers fees={fees} joined={student.join_date} current={month} />
+        </Panel>
 
-          {/* Recent receipts */}
-          <Panel
-            title="Recent receipts"
-            action={
-              <Link href="/portal/payments" className="text-sm font-medium text-primary hover:underline">
+        <Panel
+          title={`My attendance in ${formatMonth(`${month}-01`)}`}
+          action={
+            <Link href="/portal/attendance" className="inline-flex min-h-11 items-center text-base font-semibold text-primary hover:underline">
+              See all
+            </Link>
+          }
+        >
+          <AttendanceTotal present={thisMonth?.present ?? 0} absent={thisMonth?.absent ?? 0} />
+        </Panel>
+
+        <Panel
+          title="Latest receipts"
+          action={
+            payments.length > 0 ? (
+              <Link href="/portal/payments" className="inline-flex min-h-11 items-center text-base font-semibold text-primary hover:underline">
                 See all
               </Link>
-            }
-          >
-            {payments.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No payments yet.</p>
-            ) : (
-              <div className="-mx-2 grid">
-                {payments.slice(0, 3).map((p) => (
-                  <LinkRow
-                    key={p.id}
-                    href={`/portal/receipt/${p.id}`}
-                    icon={<ReceiptTextIcon />}
-                    title={`${formatMonth(p.fee_month)} fee`}
-                    subtitle={`${formatDate(p.paid_on)} · ${PAYMENT_MODE_LABEL[p.mode] ?? p.mode} · ${p.receipt_no}`}
-                    end={formatMoney(p.amount)}
-                  />
-                ))}
-              </div>
-            )}
-          </Panel>
-        </div>
-
-        <div className="grid content-start gap-5">
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-2xl border bg-card p-4">
-              <p className="text-xs text-muted-foreground">Monthly fee</p>
-              <p className="mt-1 text-xl font-bold tabular-nums">{formatMoney(student.monthly_fee)}</p>
-              <p className="text-xs text-muted-foreground">{student.training_type}</p>
-            </div>
-            <div className="rounded-2xl border bg-card p-4">
-              <p className="text-xs text-muted-foreground">Total paid</p>
-              <p className="mt-1 text-xl font-bold tabular-nums">{formatMoney(totalPaid)}</p>
-              <p className="text-xs text-muted-foreground">{payments.length} payment(s)</p>
-            </div>
-          </div>
-
-          <Panel title="Quick links">
+            ) : null
+          }
+        >
+          {payments.length === 0 ? (
+            <p className="text-base text-muted-foreground">Your receipt appears here after each payment.</p>
+          ) : (
             <div className="-mx-2 grid">
-              <LinkRow href="/portal/fees" icon={<IndianRupeeIcon />} title="My fees" subtitle="Month by month" />
-              <LinkRow href="/portal/payments" icon={<ReceiptTextIcon />} title="Receipts" subtitle="Print or save as PDF" />
-              <LinkRow href="/portal/kit" icon={<ShirtIcon />} title="Kit & items" subtitle={`${kit.length} item(s)`} />
-              <LinkRow href="/portal/profile" icon={<UserRoundIcon />} title="My profile" subtitle="Details & password" />
+              {payments.slice(0, 3).map((p) => (
+                <LinkRow
+                  key={p.id}
+                  href={`/portal/receipt/${p.id}`}
+                  icon={<ReceiptTextIcon />}
+                  title={`${formatMonth(p.fee_month)} fee`}
+                  subtitle={`${formatDate(p.paid_on)} · ${PAYMENT_MODE_LABEL[p.mode] ?? p.mode}`}
+                  end={formatMoney(p.amount)}
+                />
+              ))}
             </div>
-          </Panel>
+          )}
+        </Panel>
 
-          <p className="flex items-center gap-2 px-1 text-xs text-muted-foreground">
-            <CalendarIcon className="size-3.5" /> Joined {formatDate(student.join_date)} · {student.student_code}
-          </p>
-        </div>
+        <Panel
+          title="My kit"
+          action={
+            kit.length > 0 ? (
+              <Link href="/portal/kit" className="inline-flex min-h-11 items-center text-base font-semibold text-primary hover:underline">
+                See all
+              </Link>
+            ) : null
+          }
+        >
+          {kit.length === 0 ? (
+            <p className="text-base text-muted-foreground">Jerseys, balls and other items from the academy will show here.</p>
+          ) : (
+            <ul className="divide-y">
+              {kit.slice(0, 3).map((x) => (
+                <li key={x.id} className="flex min-h-14 items-center gap-3 py-2">
+                  <ShirtIcon className="size-5 shrink-0 text-primary" />
+                  <span className="min-w-0 flex-1 truncate text-base font-semibold">{x.item_name}</span>
+                  <span className="text-sm text-muted-foreground">{formatDate(x.txn_date)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+
+        <Panel title="How to pay" className="lg:col-span-2">
+          <p className="text-base text-muted-foreground">Pay at the academy office by cash, UPI, card or bank transfer. Your receipt will appear here.</p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            {CONTACT.phone ? (
+              <a href={`tel:${CONTACT.phone.replace(/[^\d+]/g, "")}`} className={buttonVariants({ variant: "outline" })}>
+                <PhoneIcon /> Call the academy
+              </a>
+            ) : null}
+            {CONTACT.mapUrl ? (
+              <a href={CONTACT.mapUrl} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline" })}>
+                <MapPinIcon /> Directions
+              </a>
+            ) : null}
+          </div>
+        </Panel>
       </div>
     </>
   );

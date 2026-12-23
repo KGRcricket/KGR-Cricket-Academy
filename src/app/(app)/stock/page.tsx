@@ -14,9 +14,9 @@ import { StockTable } from "./stock-table";
 export const metadata: Metadata = { title: "Stock" };
 
 const FILTERS = [
-  { key: "active", label: "Active" },
-  { key: "low", label: "Low stock" },
-  { key: "inactive", label: "Inactive" },
+  { key: "active", label: "In use" },
+  { key: "low", label: "Running low" },
+  { key: "inactive", label: "Not in use" },
   { key: "all", label: "All" },
 ] as const;
 type FilterKey = (typeof FILTERS)[number]["key"];
@@ -72,11 +72,11 @@ export default async function StockPage({ searchParams }: PageProps<"/stock">) {
     <>
       <PageHeader
         title="Stock"
-        description="Balls, bats, kit and other items — what is in stock and what needs reordering."
+        description="Balls, bats and kit: how many you have and what to buy."
         actions={
           <>
-            <Link href="/stock/movements" className={buttonVariants({ variant: "ghost" })}>
-              <HistoryIcon /> Movements
+            <Link href="/stock/movements" className={buttonVariants({ variant: "outline" })}>
+              <HistoryIcon /> Stock history
             </Link>
             {isStaff ? (
               <>
@@ -92,7 +92,7 @@ export default async function StockPage({ searchParams }: PageProps<"/stock">) {
         <Alert variant="destructive" className="mb-4">
           <AlertTriangleIcon />
           <AlertTitle>
-            {low.length} item{low.length === 1 ? " is" : "s are"} low on stock
+            {low.length} item{low.length === 1 ? " is" : "s are"} running low
           </AlertTitle>
           <AlertDescription>
             <span>
@@ -102,23 +102,23 @@ export default async function StockPage({ searchParams }: PageProps<"/stock">) {
                 .join(", ")}
               {low.length > 5 ? ` and ${low.length - 5} more` : ""}.{" "}
               <Link href={link({ show: "low", category: undefined })} className="font-medium underline">
-                View low stock
+                See the list
               </Link>
             </span>
           </AlertDescription>
         </Alert>
       ) : null}
 
-      <div className="mb-4 grid gap-3 sm:grid-cols-3">
-        <StatCard label="Active items" value={active.length} icon={<PackageIcon />} />
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <StatCard label="Items" value={active.length} icon={<PackageIcon />} />
         <StatCard
-          label="Low stock"
+          label="Running low"
           value={low.length}
           tone={low.length > 0 ? "bad" : "good"}
-          hint="At or below reorder level"
+          hint="Time to buy more"
           icon={<BoxesIcon />}
         />
-        <StatCard label="Stock value (at cost)" value={formatMoney(stockValue)} hint="Balance × cost price" icon={<IndianRupeeIcon />} />
+        <StatCard label="Stock value" value={formatMoney(stockValue)} hint="What you paid for it" icon={<IndianRupeeIcon />} />
       </div>
 
       <div className="mb-4 flex flex-wrap gap-2">

@@ -88,7 +88,7 @@ export async function updateStudent(_prev: ActionState, formData: FormData): Pro
 
   revalidatePath("/students");
   revalidatePath(`/students/${id.data}`);
-  redirect(`/students/${id.data}`);
+  redirect(`/students/${id.data}?updated=1`);
 }
 
 export async function setStudentStatus(_prev: ActionState, formData: FormData): Promise<ActionState> {

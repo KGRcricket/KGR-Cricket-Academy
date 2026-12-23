@@ -7,6 +7,7 @@ import { StatCard } from "@/components/stat-card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { hasRole, requireRole } from "@/lib/auth";
+import { BRAND_NAME } from "@/lib/brand";
 import type { FeeStatus } from "@/lib/database.types";
 import { currentMonthKey, formatMoney, formatMonth, todayISO } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -18,10 +19,11 @@ export const metadata: Metadata = { title: "Fees" };
 
 const FILTERS = [
   { key: "all", label: "All" },
-  { key: "unpaid", label: "Unpaid" },
-  { key: "partial", label: "Partially paid" },
+  { key: "due", label: "Still due" },
+  { key: "unpaid", label: "Not paid" },
+  { key: "partial", label: "Part paid" },
   { key: "paid", label: "Paid" },
-  { key: "void", label: "Void" },
+  { key: "void", label: "Cancelled" },
 ] as const;
 type FilterKey = (typeof FILTERS)[number]["key"];
 
@@ -50,7 +52,8 @@ export default async function FeesPage({ searchParams }: PageProps<"/fees">) {
   const expected = sum("payable");
   const collected = sum("amount_paid");
   const outstanding = sum("outstanding");
-  const rows = status === "all" ? live : all.filter((f) => f.status === status);
+  const rows =
+    status === "all" ? live : status === "due" ? live.filter((f) => Number(f.outstanding) > 0) : all.filter((f) => f.status === status);
 
   const link = (patch: Record<string, string | undefined>) => {
     const params = new URLSearchParams();
@@ -68,16 +71,16 @@ export default async function FeesPage({ searchParams }: PageProps<"/fees">) {
     <>
       <PageHeader
         title="Fees"
-        description="Monthly fees, payments and dues."
+        description="See who has paid, and take payments."
         actions={
           <>
             <Link href="/fees/payments" className={buttonVariants({ variant: "outline" })}>
-              <ReceiptTextIcon /> Payment log
+              <ReceiptTextIcon /> All receipts
             </Link>
             {canStaff ? (
               <>
                 <AddFeeRecordDialog students={studentOptions} defaultMonth={month} />
-                <GenerateFeesButton month={month} />
+                <GenerateFeesButton month={month} quiet={all.length > 0} />
               </>
             ) : null}
           </>
@@ -89,14 +92,10 @@ export default async function FeesPage({ searchParams }: PageProps<"/fees">) {
       </div>
 
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Payable" value={formatMoney(expected)} hint={`${live.length} fee records · ${formatMonth(monthStart)}`} />
-        <StatCard label="Collected" value={formatMoney(collected)} tone="good" />
-        <StatCard label="Balance due" value={formatMoney(outstanding)} tone={outstanding > 0 ? "bad" : undefined} />
-        <StatCard
-          label="Paid / partial / unpaid"
-          value={`${count("paid")} / ${count("partial")} / ${count("unpaid")}`}
-          hint="Number of students"
-        />
+        <StatCard label="Total fees" value={formatMoney(expected)} hint={`${live.length} students · ${formatMonth(monthStart)}`} />
+        <StatCard label="Received" value={formatMoney(collected)} tone="good" />
+        <StatCard label="Still due" value={formatMoney(outstanding)} tone={outstanding > 0 ? "bad" : undefined} />
+        <StatCard label="Students paid" value={`${count("paid")} of ${live.length}`} hint={`${count("partial")} part paid · ${count("unpaid")} not paid`} />
       </div>
 
       <div className="mb-4 flex flex-wrap gap-2">
@@ -118,15 +117,15 @@ export default async function FeesPage({ searchParams }: PageProps<"/fees">) {
       ) : (
         <>
           {all.length === 0 && canStaff ? (
-            <p className="mb-3 text-sm text-muted-foreground">
-              No fees for {formatMonth(monthStart)} yet. Use “Generate fees” to create them for all active students.
+            <p className="mb-3 text-base">
+              No fees for {formatMonth(monthStart)} yet. Press “Create fees” above to add them for all active students.
             </p>
           ) : null}
           <FeesTable
             fees={rows}
             canPay={canStaff}
             today={todayISO()}
-            academyName={settings?.academy_name ?? "the cricket academy"}
+            academyName={settings?.academy_name ?? BRAND_NAME}
             month={month}
           />
         </>

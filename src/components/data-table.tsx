@@ -9,6 +9,7 @@ import {
   getSortedRowModel,
   useReactTable,
   type ColumnDef,
+  type RowData,
   type SortingState,
 } from "@tanstack/react-table";
 import { ArrowUpDownIcon, ChevronLeftIcon, ChevronRightIcon, SearchIcon } from "lucide-react";
@@ -19,8 +20,18 @@ import { cn } from "@/lib/utils";
 
 export type { ColumnDef };
 
+declare module "@tanstack/react-table" {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- signature must match the library's
+  interface ColumnMeta<TData extends RowData, TValue> {
+    /** On small screens each row becomes a card; this column is its heading. */
+    cardTitle?: boolean;
+  }
+}
+
 /**
- * Searchable, sortable, paginated table (TanStack Table v8).
+ * Searchable, sortable, paginated table (TanStack Table v8). Where the list has less
+ * than 56rem of room (phones, tablets) each row is shown as a card (same markup,
+ * restyled), so nobody has to scroll sideways.
  * Column definitions must be created in a client component.
  */
 export function DataTable<T>({
@@ -61,17 +72,17 @@ export function DataTable<T>({
   const total = table.getFilteredRowModel().rows.length;
 
   return (
-    <div className="grid gap-3">
+    <div className="@container/list grid min-w-0 gap-3">
       {searchPlaceholder !== false || toolbar ? (
         <div className="flex flex-wrap items-center gap-2">
           {searchPlaceholder !== false ? (
-            <div className="relative w-full sm:w-72">
-              <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+            <div className="relative w-full sm:w-80">
+              <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={globalFilter}
                 onChange={(e) => setGlobalFilter(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="pl-8"
+                className="pl-10"
                 aria-label="Search table"
               />
             </div>
@@ -80,17 +91,17 @@ export function DataTable<T>({
         </div>
       ) : null}
 
-      <div className="overflow-x-auto rounded-lg border">
+      <div className="@4xl/list:overflow-x-auto @4xl/list:rounded-xl @4xl/list:border @4xl/list:bg-card">
         <Table>
-          <TableHeader>
+          <TableHeader className="@max-4xl/list:hidden">
             {table.getHeaderGroups().map((hg) => (
               <TableRow key={hg.id}>
                 {hg.headers.map((header) => (
-                  <TableHead key={header.id} className="whitespace-nowrap">
+                  <TableHead key={header.id} className="px-3 text-muted-foreground">
                     {header.isPlaceholder ? null : header.column.getCanSort() ? (
                       <button
                         type="button"
-                        className="inline-flex items-center gap-1 hover:text-foreground"
+                        className="inline-flex min-h-10 items-center gap-1 hover:text-foreground"
                         onClick={header.column.getToggleSortingHandler()}
                       >
                         {flexRender(header.column.columnDef.header, header.getContext())}
@@ -104,20 +115,31 @@ export function DataTable<T>({
               </TableRow>
             ))}
           </TableHeader>
-          <TableBody>
+          <TableBody className="@max-4xl/list:grid @max-4xl/list:gap-3 @2xl/list:@max-4xl/list:grid-cols-2">
             {rows.length ? (
               rows.map((row) => (
-                <TableRow key={row.id} className={cn(rowClassName?.(row.original))}>
+                <TableRow key={row.id} className={cn("@max-4xl/list:flex @max-4xl/list:flex-col @max-4xl/list:rounded-xl @max-4xl/list:border! @max-4xl/list:bg-card @max-4xl/list:p-4", rowClassName?.(row.original))}>
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id} className="whitespace-nowrap">
+                    <TableCell
+                      key={cell.id}
+                      data-label={typeof cell.column.columnDef.header === "string" ? cell.column.columnDef.header : ""}
+                      className={cn(
+                        "px-3 py-3 @max-4xl/list:px-0 @max-4xl/list:whitespace-normal @max-4xl/list:empty:hidden",
+                        cell.column.columnDef.meta?.cardTitle
+                          ? "@max-4xl/list:order-first @max-4xl/list:pt-0 @max-4xl/list:text-lg"
+                          : cell.column.columnDef.header
+                            ? "@max-4xl/list:flex @max-4xl/list:items-start @max-4xl/list:justify-between @max-4xl/list:gap-6 @max-4xl/list:py-1.5 @max-4xl/list:text-right @max-4xl/list:before:text-left @max-4xl/list:before:text-muted-foreground @max-4xl/list:before:content-[attr(data-label)]"
+                            : "@max-4xl/list:pt-3 @max-4xl/list:pb-0",
+                      )}
+                    >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>
                   ))}
                 </TableRow>
               ))
             ) : (
-              <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground">
+              <TableRow className="@max-4xl/list:col-span-full @max-4xl/list:rounded-xl @max-4xl/list:border! @max-4xl/list:bg-card">
+                <TableCell colSpan={columns.length} className="h-24 whitespace-normal text-center text-muted-foreground">
                   {emptyMessage}
                 </TableCell>
               </TableRow>
@@ -129,19 +151,19 @@ export function DataTable<T>({
       {table.getPageCount() > 1 ? (
         <div className="flex items-center justify-between text-sm text-muted-foreground">
           <span>
-            {total} rows · page {table.getState().pagination.pageIndex + 1} of {table.getPageCount()}
+            {total} in list · page {table.getState().pagination.pageIndex + 1} of {table.getPageCount()}
           </span>
           <div className="flex gap-1">
-            <Button variant="outline" size="icon-sm" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()} aria-label="Previous page">
+            <Button variant="outline" size="icon" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()} aria-label="Previous page">
               <ChevronLeftIcon />
             </Button>
-            <Button variant="outline" size="icon-sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()} aria-label="Next page">
+            <Button variant="outline" size="icon" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()} aria-label="Next page">
               <ChevronRightIcon />
             </Button>
           </div>
         </div>
       ) : (
-        <p className="text-xs text-muted-foreground">{total} rows</p>
+        <p className="text-xs text-muted-foreground">{total} in list</p>
       )}
     </div>
   );

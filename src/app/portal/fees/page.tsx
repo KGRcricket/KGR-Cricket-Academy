@@ -50,7 +50,7 @@ export default async function PortalFees({ searchParams }: PageProps<"/portal/fe
             role="tab"
             aria-selected={show === f.key}
             className={cn(
-              "rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
+              "rounded-full flex min-h-10 items-center px-5 text-sm font-semibold transition-colors",
               show === f.key ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -63,7 +63,7 @@ export default async function PortalFees({ searchParams }: PageProps<"/portal/fe
         <Panel>
           <EmptyState
             icon={<IndianRupeeIcon />}
-            title={show === "due" ? "Nothing due 🎉" : "No fees here yet"}
+            title={show === "due" ? "Nothing due" : "No fees here yet"}
             text={show === "due" ? "All your fees are paid." : "Monthly fees appear here once the academy adds them."}
           />
         </Panel>
@@ -86,7 +86,7 @@ export default async function PortalFees({ searchParams }: PageProps<"/portal/fe
                 ) : null}
                 <dt className="text-muted-foreground">Paid</dt>
                 <dd className="text-right tabular-nums">{formatMoney(f.amount_paid)}</dd>
-                <dt className="font-medium">Balance</dt>
+                <dt className="font-medium">Still due</dt>
                 <dd className={cn("text-right font-semibold tabular-nums", f.outstanding > 0 && "text-red-700")}>{formatMoney(f.outstanding)}</dd>
               </dl>
               <ProgressBar className="mt-3" value={f.amount_paid} max={f.payable} />

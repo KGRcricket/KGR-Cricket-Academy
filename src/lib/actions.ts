@@ -38,6 +38,8 @@ export function friendlyDbError(error: { message?: string; code?: string } | nul
   if (error.code === "42501" || /row-level security|permission denied|Not allowed/i.test(msg)) {
     return "You don't have permission to do that.";
   }
+  if (/Void the payments on this fee record first/i.test(msg)) return "Cancel the payments on this fee first.";
+  if (/Voiding this entry would make stock negative/i.test(msg)) return "You can't cancel this: some of that stock has already gone out.";
   if (/last active admin/i.test(msg)) return "The academy must keep at least one active admin.";
   if (error.code === "23505" || /duplicate key/i.test(msg)) return "That record already exists.";
   if (error.code === "23514" || /violates check constraint/i.test(msg)) {

@@ -16,6 +16,7 @@ export function DiscountsTable({ discounts, isAdmin }: { discounts: VDiscount[];
       {
         accessorKey: "student_name",
         header: "Student",
+        meta: { cardTitle: true },
         cell: ({ row }) => (
           <Link href={`/students/${row.original.student_id}`} className="font-medium hover:underline">
             {row.original.student_name}
@@ -41,14 +42,14 @@ export function DiscountsTable({ discounts, isAdmin }: { discounts: VDiscount[];
         accessorKey: "reason",
         header: "Reason",
         cell: ({ row }) => (
-          <span className="block max-w-56 truncate" title={row.original.reason}>
+          <span className="block max-w-64 whitespace-normal" title={row.original.reason}>
             {row.original.reason}
           </span>
         ),
       },
       {
         accessorKey: "requested_at",
-        header: "Requested",
+        header: "Asked by",
         cell: ({ row }) => (
           <span>
             {row.original.requested_by_name || "—"}
@@ -59,25 +60,20 @@ export function DiscountsTable({ discounts, isAdmin }: { discounts: VDiscount[];
       {
         accessorKey: "status",
         header: "Status",
-        cell: ({ row }) => <DiscountStatusBadge status={row.original.status} />,
-      },
-      {
-        accessorKey: "decided_by_name",
-        header: "Decision",
-        cell: ({ row }) =>
-          row.original.decided_at ? (
-            <span>
-              {row.original.decided_by_name || "—"}
-              <span className="block text-xs text-muted-foreground">{formatDate(row.original.decided_at)}</span>
-              {row.original.decision_note ? (
-                <span className="block max-w-56 truncate text-xs" title={row.original.decision_note}>
-                  {row.original.decision_note}
+        cell: ({ row }) => {
+          const d = row.original;
+          return (
+            <span className="grid justify-items-end gap-1 @4xl/list:justify-items-start">
+              <DiscountStatusBadge status={d.status} />
+              {d.decided_at ? (
+                <span className="text-sm text-muted-foreground">
+                  {d.decided_by_name || "—"}, {formatDate(d.decided_at)}
                 </span>
               ) : null}
+              {d.decision_note ? <span className="max-w-56 text-sm whitespace-normal">{d.decision_note}</span> : null}
             </span>
-          ) : (
-            <span className="text-muted-foreground">—</span>
-          ),
+          );
+        },
       },
     ];
 
@@ -91,7 +87,7 @@ export function DiscountsTable({ discounts, isAdmin }: { discounts: VDiscount[];
           if (d.status !== "pending" && d.status !== "approved") return null;
           const summary = `${discountValueLabel(d.discount_type, d.value)} off for ${d.student_name}, ${monthRangeLabel(d.from_month, d.to_month)}`;
           return (
-            <div className="flex justify-end gap-1">
+            <div className="flex gap-2 @max-4xl/list:flex-wrap @4xl/list:justify-end">
               {d.status === "pending" ? (
                 <>
                   <DecideDiscountDialog id={d.id} approve summary={summary} />
@@ -131,7 +127,7 @@ export function DiscountsTable({ discounts, isAdmin }: { discounts: VDiscount[];
     <DataTable
       columns={columns}
       data={discounts}
-      searchPlaceholder="Search student, reason…"
+      searchPlaceholder="Search student or reason"
       emptyMessage="No discounts here."
       toolbar={
         <ExportButtons

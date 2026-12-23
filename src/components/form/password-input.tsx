@@ -76,7 +76,7 @@ export function PasswordInput({
           autoFocus={autoFocus}
           spellCheck={false}
           autoCapitalize="off"
-          className="pr-9 font-mono"
+          className="pr-12 font-mono"
         />
         <Button
           type="button"

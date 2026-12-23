@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { hasRole, requireRole } from "@/lib/auth";
+import { loadPhotoUrls } from "@/lib/photos";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { StudentsTable } from "./students-table";
@@ -27,9 +28,10 @@ export default async function StudentsPage({ searchParams }: PageProps<"/student
   let query = supabase.from("v_students").select("*").order("full_name");
   if (status !== "all") query = query.eq("status", status as "active" | "inactive");
   if (typeId) query = query.eq("training_type_id", typeId);
-  const [{ data: students, error }, { data: types }] = await Promise.all([
+  const [{ data: students, error }, { data: types }, photos] = await Promise.all([
     query,
     supabase.from("training_types").select("id, name").order("name"),
+    loadPhotoUrls(),
   ]);
 
   const link = (patch: Record<string, string | undefined>) => {
@@ -43,7 +45,7 @@ export default async function StudentsPage({ searchParams }: PageProps<"/student
     <>
       <PageHeader
         title="Students"
-        description="Everyone enrolled at the academy, with their training type and dues."
+        description="Find a student, call a parent, or see who owes fees."
         actions={
           hasRole(session, "staff") ? (
             <Link href="/students/new" className={buttonVariants()}>
@@ -65,7 +67,7 @@ export default async function StudentsPage({ searchParams }: PageProps<"/student
         ))}
         <span className="mx-1 hidden w-px bg-border sm:block" />
         <Link href={link({ type: undefined })} className={buttonVariants({ variant: !typeId ? "secondary" : "ghost", size: "sm" })}>
-          All types
+          All training
         </Link>
         {(types ?? []).map((t) => (
           <Link
@@ -83,7 +85,7 @@ export default async function StudentsPage({ searchParams }: PageProps<"/student
           <AlertDescription>Could not load students: {error.message}</AlertDescription>
         </Alert>
       ) : (
-        <StudentsTable students={students ?? []} />
+        <StudentsTable students={(students ?? []).map((s) => ({ ...s, photo: photos.get(s.id) ?? null }))} />
       )}
     </>
   );

@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { PAYMENT_MODES } from "../schema";
 import { PaymentsTable } from "./payments-table";
 
-export const metadata: Metadata = { title: "Payment log" };
+export const metadata: Metadata = { title: "Receipts" };
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -62,16 +62,16 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/fees/pa
       <Link href="/fees" className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "mb-2 -ml-2")}>
         <ArrowLeftIcon /> Fees
       </Link>
-      <PageHeader title="Payment log" description={`Payments received from ${formatDate(from)} to ${formatDate(to)}.`} />
+      <PageHeader title="Receipts" description={`Payments received from ${formatDate(from)} to ${formatDate(to)}.`} />
 
       <form action="/fees/payments" className="mb-4 flex flex-wrap items-end gap-3">
         <div className="grid gap-1.5">
           <Label htmlFor="from">From</Label>
-          <Input id="from" name="from" type="date" defaultValue={from} max={today} className="w-40" />
+          <Input id="from" name="from" type="date" defaultValue={from} max={today} className="w-44" />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="to">To</Label>
-          <Input id="to" name="to" type="date" defaultValue={to} max={today} className="w-40" />
+          <Input id="to" name="to" type="date" defaultValue={to} max={today} className="w-44" />
         </div>
         {mode ? <input type="hidden" name="mode" value={mode} /> : null}
         {showVoided ? <input type="hidden" name="voided" value="1" /> : null}
@@ -82,7 +82,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/fees/pa
 
       <div className="mb-4 flex flex-wrap gap-2">
         <Link href={link({ mode: undefined })} className={buttonVariants({ variant: !mode ? "default" : "outline", size: "sm" })}>
-          All modes
+          All
         </Link>
         {PAYMENT_MODES.map((m) => (
           <Link
@@ -98,7 +98,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/fees/pa
           href={link({ voided: showVoided ? undefined : "1" })}
           className={buttonVariants({ variant: showVoided ? "secondary" : "ghost", size: "sm" })}
         >
-          {showVoided ? "Hide voided" : "Show voided"}
+          {showVoided ? "Hide cancelled" : "Show cancelled"}
         </Link>
       </div>
 

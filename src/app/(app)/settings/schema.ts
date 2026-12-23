@@ -14,7 +14,7 @@ export const TIMEZONES = [
 export const ROLES = [
   { value: "admin", label: "Admin", hint: "Everything, including settings, users and discount approval" },
   { value: "staff", label: "Staff", hint: "Add students, record fees, payments and stock" },
-  { value: "viewer", label: "Read-only", hint: "Can view, cannot change anything" },
+  { value: "viewer", label: "View only", hint: "Can look, cannot change anything" },
 ] as const;
 
 const role = z.enum(["admin", "staff", "viewer"], { error: "Choose a role" });

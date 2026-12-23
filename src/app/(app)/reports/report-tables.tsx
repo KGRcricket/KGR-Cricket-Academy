@@ -12,7 +12,7 @@ type ExportRow = Record<string, string | number | null>;
 
 const money = (v: unknown) => formatMoney(v as number);
 const right = (content: React.ReactNode) => <div className="text-right tabular-nums">{content}</div>;
-const FEE_STATUS_LABEL: Record<string, string> = { paid: "Paid", partial: "Partially paid", unpaid: "Unpaid", void: "Void" };
+const FEE_STATUS_LABEL: Record<string, string> = { paid: "Paid", partial: "Part paid", unpaid: "Not paid", void: "Cancelled" };
 
 function StudentLink({ id, name }: { id: string; name: string }) {
   return (
@@ -33,11 +33,11 @@ export type FeeTotals = { base_fee: number; discount_amount: number; payable: nu
 
 const feeColumns: ColumnDef<VFeeRecord, unknown>[] = [
   { accessorKey: "student_code", header: "ID" },
-  { accessorKey: "student_name", header: "Student", cell: ({ row }) => <StudentLink id={row.original.student_id} name={row.original.student_name} /> },
+  { accessorKey: "student_name", header: "Student", meta: { cardTitle: true }, cell: ({ row }) => <StudentLink id={row.original.student_id} name={row.original.student_name} /> },
   { accessorKey: "training_type", header: "Training" },
   { accessorKey: "base_fee", header: "Fee", cell: ({ getValue }) => right(money(getValue())) },
   { accessorKey: "discount_amount", header: "Discount", cell: ({ getValue }) => right(money(getValue())) },
-  { accessorKey: "payable", header: "Payable", cell: ({ getValue }) => right(money(getValue())) },
+  { accessorKey: "payable", header: "To pay", cell: ({ getValue }) => right(money(getValue())) },
   { accessorKey: "amount_paid", header: "Paid", cell: ({ getValue }) => right(money(getValue())) },
   {
     accessorKey: "outstanding",
@@ -71,7 +71,7 @@ export function MonthlyFeesTable({ rows, totals, month }: { rows: VFeeRecord[]; 
     })),
     {
       student_code: "TOTAL",
-      student_name: "(excluding void)",
+      student_name: "(without cancelled)",
       guardian_name: null,
       guardian_phone: null,
       training_type: null,
@@ -86,7 +86,7 @@ export function MonthlyFeesTable({ rows, totals, month }: { rows: VFeeRecord[]; 
       columns={feeColumns}
       data={rows}
       searchPlaceholder="Search name, ID…"
-      emptyMessage="No fee records for this month."
+      emptyMessage="No fees for this month."
       rowClassName={(r) => (r.status === "void" ? "opacity-50" : undefined)}
       toolbar={
         <Export
@@ -96,13 +96,13 @@ export function MonthlyFeesTable({ rows, totals, month }: { rows: VFeeRecord[]; 
           columns={[
             { key: "student_code", label: "Student ID" },
             { key: "student_name", label: "Student" },
-            { key: "guardian_name", label: "Father/Guardian" },
+            { key: "guardian_name", label: "Parent/Guardian" },
             { key: "guardian_phone", label: "Phone" },
             { key: "training_type", label: "Training type" },
             { key: "month", label: "Month" },
             { key: "base_fee", label: "Fee" },
             { key: "discount_amount", label: "Discount" },
-            { key: "payable", label: "Payable" },
+            { key: "payable", label: "To pay" },
             { key: "amount_paid", label: "Paid" },
             { key: "outstanding", label: "Due" },
             { key: "status", label: "Status" },
@@ -121,8 +121,8 @@ type DueStudent = Pick<VStudent, "id" | "student_code" | "full_name" | "guardian
 
 const dueStudentColumns: ColumnDef<DueStudent, unknown>[] = [
   { accessorKey: "student_code", header: "ID" },
-  { accessorKey: "full_name", header: "Student", cell: ({ row }) => <StudentLink id={row.original.id} name={row.original.full_name} /> },
-  { accessorKey: "guardian_name", header: "Father / guardian" },
+  { accessorKey: "full_name", header: "Student", meta: { cardTitle: true }, cell: ({ row }) => <StudentLink id={row.original.id} name={row.original.full_name} /> },
+  { accessorKey: "guardian_name", header: "Parent / guardian" },
   {
     accessorKey: "guardian_phone",
     header: "Phone",
@@ -163,11 +163,11 @@ export function OutstandingStudentsTable({ rows }: { rows: DueStudent[] }) {
         <Export
           rows={exportRows}
           filename="outstanding-students"
-          sheetName="Outstanding"
+          sheetName="Who owes fees"
           columns={[
             { key: "student_code", label: "Student ID" },
             { key: "full_name", label: "Student" },
-            { key: "guardian_name", label: "Father/Guardian" },
+            { key: "guardian_name", label: "Parent/Guardian" },
             { key: "guardian_phone", label: "Phone" },
             { key: "training_type", label: "Training type" },
             { key: "status", label: "Student status" },
@@ -182,9 +182,9 @@ export function OutstandingStudentsTable({ rows }: { rows: DueStudent[] }) {
 
 const dueMonthColumns: ColumnDef<VFeeRecord, unknown>[] = [
   { accessorKey: "student_code", header: "ID" },
-  { accessorKey: "student_name", header: "Student", cell: ({ row }) => <StudentLink id={row.original.student_id} name={row.original.student_name} /> },
+  { accessorKey: "student_name", header: "Student", meta: { cardTitle: true }, cell: ({ row }) => <StudentLink id={row.original.student_id} name={row.original.student_name} /> },
   { accessorKey: "fee_month", header: "Month", cell: ({ getValue }) => formatMonth(getValue() as string) },
-  { accessorKey: "payable", header: "Payable", cell: ({ getValue }) => right(money(getValue())) },
+  { accessorKey: "payable", header: "To pay", cell: ({ getValue }) => right(money(getValue())) },
   { accessorKey: "amount_paid", header: "Paid", cell: ({ getValue }) => right(money(getValue())) },
   {
     accessorKey: "outstanding",
@@ -223,7 +223,7 @@ export function OutstandingMonthsTable({ rows }: { rows: VFeeRecord[] }) {
             { key: "student_name", label: "Student" },
             { key: "guardian_phone", label: "Phone" },
             { key: "month", label: "Month" },
-            { key: "payable", label: "Payable" },
+            { key: "payable", label: "To pay" },
             { key: "amount_paid", label: "Paid" },
             { key: "outstanding", label: "Due" },
             { key: "due_date", label: "Due date" },
@@ -241,9 +241,9 @@ export function OutstandingMonthsTable({ rows }: { rows: VFeeRecord[] }) {
 const paymentColumns: ColumnDef<VPayment, unknown>[] = [
   { accessorKey: "paid_on", header: "Date", cell: ({ getValue }) => formatDate(getValue() as string) },
   { accessorKey: "receipt_no", header: "Receipt" },
-  { accessorKey: "student_name", header: "Student", cell: ({ row }) => <StudentLink id={row.original.student_id} name={row.original.student_name} /> },
+  { accessorKey: "student_name", header: "Student", meta: { cardTitle: true }, cell: ({ row }) => <StudentLink id={row.original.student_id} name={row.original.student_name} /> },
   { accessorKey: "fee_month", header: "For month", cell: ({ getValue }) => formatMonth(getValue() as string) },
-  { accessorKey: "mode", header: "Mode", cell: ({ getValue }) => PAYMENT_MODE_LABEL[getValue() as string] ?? (getValue() as string) },
+  { accessorKey: "mode", header: "Paid by", cell: ({ getValue }) => PAYMENT_MODE_LABEL[getValue() as string] ?? (getValue() as string) },
   { accessorKey: "reference", header: "Reference", cell: ({ getValue }) => (getValue() as string | null) ?? "—" },
   { accessorKey: "amount", header: "Amount", cell: ({ getValue }) => right(<span className="font-medium">{money(getValue())}</span>) },
   { accessorKey: "recorded_by_name", header: "Recorded by", cell: ({ getValue }) => (getValue() as string | null) || "—" },
@@ -297,7 +297,7 @@ const discountValue = (d: Pick<VDiscount, "discount_type" | "value">) =>
 
 const discountColumns: ColumnDef<VDiscount, unknown>[] = [
   { accessorKey: "student_code", header: "ID" },
-  { accessorKey: "student_name", header: "Student", cell: ({ row }) => <StudentLink id={row.original.student_id} name={row.original.student_name} /> },
+  { accessorKey: "student_name", header: "Student", meta: { cardTitle: true }, cell: ({ row }) => <StudentLink id={row.original.student_id} name={row.original.student_name} /> },
   { id: "value", header: "Discount", accessorFn: (d) => discountValue(d) },
   { accessorKey: "from_month", header: "From", cell: ({ getValue }) => formatMonth(getValue() as string) },
   { accessorKey: "to_month", header: "To", cell: ({ getValue }) => formatMonth(getValue() as string) },
@@ -368,7 +368,7 @@ const stockColumns: ColumnDef<StockBalanceRow, unknown>[] = [
         </span>,
       ),
   },
-  { accessorKey: "reorder_level", header: "Reorder at", cell: ({ getValue }) => right(getValue() as number) },
+  { accessorKey: "reorder_level", header: "Alert at", cell: ({ getValue }) => right(getValue() as number) },
   { accessorKey: "cost_price", header: "Cost price", cell: ({ getValue }) => right(getValue() == null ? "—" : money(getValue())) },
   { accessorKey: "value_at_cost", header: "Value at cost", cell: ({ getValue }) => right(getValue() == null ? "—" : money(getValue())) },
   { accessorKey: "sale_price", header: "Sale price", cell: ({ getValue }) => right(getValue() == null ? "—" : money(getValue())) },
@@ -412,7 +412,7 @@ export function StockBalanceTable({ rows, filename }: { rows: StockBalanceRow[];
         <Export
           rows={exportRows}
           filename={filename}
-          sheetName="Stock balance"
+          sheetName="Stock now"
           columns={[
             { key: "sku", label: "SKU" },
             { key: "name", label: "Item" },
@@ -487,12 +487,12 @@ export function StockMovementsTable({ rows, from, to }: { rows: VStockTransactio
       columns={movementColumns}
       data={rows}
       searchPlaceholder="Search item, student…"
-      emptyMessage="No stock movements in these dates."
+      emptyMessage="Nothing recorded between these dates."
       toolbar={
         <Export
           rows={exportRows}
           filename={`stock-movements-${from}-to-${to}`}
-          sheetName="Stock movements"
+          sheetName="Stock history"
           columns={[
             { key: "txn_date", label: "Date" },
             { key: "sku", label: "SKU" },

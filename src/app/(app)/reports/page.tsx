@@ -11,6 +11,7 @@ import { requireRole } from "@/lib/auth";
 import { currentMonthKey, formatDate, formatMoney, formatMonth, PAYMENT_MODE_LABEL, STOCK_TXN_LABEL, todayISO, toMonthStart } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
+import { REPORTS } from "./list";
 import {
   CollectionsTable,
   DiscountsTable,
@@ -25,14 +26,6 @@ import {
 
 export const metadata: Metadata = { title: "Reports" };
 
-const REPORTS = [
-  { key: "monthly-fees", label: "Monthly fees", description: "Every fee record for one month, with totals." },
-  { key: "outstanding", label: "Outstanding dues", description: "Students who still owe money, and which months are unpaid." },
-  { key: "collections", label: "Collections", description: "Payments received between two dates, by payment mode and by day." },
-  { key: "discounts", label: "Discounts", description: "Approved discounts. Pick months to see only discounts active in that period." },
-  { key: "stock-balance", label: "Stock balance", description: "How much of each item is in stock, and what it is worth." },
-  { key: "stock-movements", label: "Stock movements", description: "Stock received, issued, sold and adjusted between two dates." },
-] as const;
 type ReportKey = (typeof REPORTS)[number]["key"];
 
 /** Supabase returns at most this many rows per request by default. */
@@ -53,7 +46,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
 
   return (
     <>
-      <PageHeader title="Reports" description="View, filter and download academy reports as CSV or Excel." />
+      <PageHeader title="Reports" description="Choose a report, then download it for Excel if you need it." />
 
       <nav aria-label="Reports" className="mb-6 flex flex-wrap gap-2">
         {REPORTS.map((r) => (
@@ -108,7 +101,7 @@ function Totals({ items }: { items: { label: string; value: React.ReactNode; ton
   return (
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
       {items.map((it) => (
-        <div key={it.label} className="rounded-xl border p-3">
+        <div key={it.label} className="rounded-xl border bg-card p-4">
           <dt className="text-xs text-muted-foreground">{it.label}</dt>
           <dd className={cn("text-lg font-semibold tabular-nums", it.tone === "bad" && "text-red-700 dark:text-red-400")}>{it.value}</dd>
         </div>
@@ -142,11 +135,11 @@ function RangeForm({
         <Label htmlFor="to">To</Label>
         <Input id="to" name="to" type={type} defaultValue={to} className="w-44" />
       </div>
-      <Button type="submit" size="sm" className="h-8">
+      <Button type="submit">
         Show
       </Button>
       {clearable ? (
-        <Link href={`/reports?report=${report}`} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+        <Link href={`/reports?report=${report}`} className={buttonVariants({ variant: "ghost" })}>
           Show all
         </Link>
       ) : null}
@@ -165,7 +158,7 @@ function dateRange(sp: SP) {
 
 function SummaryTable({ head, rows }: { head: [string, string, string]; rows: [string, string | number, string][] }) {
   return (
-    <div className="overflow-x-auto rounded-lg border">
+    <div className="overflow-x-auto rounded-lg border bg-card">
       <table className="w-full text-sm tabular-nums">
         <thead className="bg-muted/50 text-left text-muted-foreground">
           <tr>
@@ -213,8 +206,8 @@ async function MonthlyFeesReport({ sp }: { sp: SP }) {
       <div className="flex flex-wrap items-center gap-3">
         <MonthPicker value={month} />
         <span className="text-sm text-muted-foreground">
-          {live.length} records · {counts.paid} paid · {counts.partial} partly paid · {counts.unpaid} unpaid
-          {counts.void ? ` · ${counts.void} void (not counted)` : ""}
+          {live.length} students · {counts.paid} paid · {counts.partial} part paid · {counts.unpaid} not paid
+          {counts.void ? ` · ${counts.void} cancelled (not counted)` : ""}
         </span>
       </div>
       {error ? (
@@ -225,8 +218,8 @@ async function MonthlyFeesReport({ sp }: { sp: SP }) {
             items={[
               { label: "Total fees", value: formatMoney(totals.base_fee) },
               { label: "Discounts", value: formatMoney(totals.discount_amount) },
-              { label: "Payable", value: formatMoney(totals.payable) },
-              { label: "Collected", value: formatMoney(totals.amount_paid) },
+              { label: "To pay", value: formatMoney(totals.payable) },
+              { label: "Received", value: formatMoney(totals.amount_paid) },
               { label: "Still due", value: formatMoney(totals.outstanding), tone: totals.outstanding > 0 ? "bad" : undefined },
             ]}
           />
@@ -263,9 +256,9 @@ async function OutstandingReport() {
     <>
       <Totals
         items={[
-          { label: "Students with dues", value: studentRows.length },
+          { label: "Students who owe", value: studentRows.length },
           { label: "Unpaid months", value: monthRows.length },
-          { label: "Total outstanding", value: formatMoney(total), tone: total > 0 ? "bad" : undefined },
+          { label: "Total due", value: formatMoney(total), tone: total > 0 ? "bad" : undefined },
         ]}
       />
       <h3 className="mt-2 font-medium">By student</h3>
@@ -315,7 +308,7 @@ async function CollectionsReport({ sp }: { sp: SP }) {
         <>
           <Totals
             items={[
-              { label: "Total collected", value: formatMoney(total) },
+              { label: "Total received", value: formatMoney(total) },
               { label: "Payments", value: rows.length },
               { label: "Days with payments", value: dayRows.length },
             ]}
@@ -323,9 +316,9 @@ async function CollectionsReport({ sp }: { sp: SP }) {
           {rows.length ? (
             <div className="grid gap-4 lg:grid-cols-2">
               <div className="grid content-start gap-2">
-                <h3 className="font-medium">By payment mode</h3>
+                <h3 className="font-medium">By payment type</h3>
                 <SummaryTable
-                  head={["Mode", "Payments", "Amount"]}
+                  head={["Paid by", "Payments", "Amount"]}
                   rows={[
                     ...modeRows.map(([mode, v]): [string, number, string] => [PAYMENT_MODE_LABEL[mode] ?? mode, v.count, formatMoney(v.amount)]),
                     ["Total", rows.length, formatMoney(total)],
@@ -462,7 +455,7 @@ async function StockMovementsReport({ sp }: { sp: SP }) {
         <>
           <Totals
             items={[
-              { label: "Movements", value: rows.length },
+              { label: "Entries", value: rows.length },
               { label: "Sales value", value: formatMoney(byType.get("sale")?.value ?? 0) },
               { label: "Purchases value", value: formatMoney(byType.get("stock_in")?.value ?? 0) },
             ]}
@@ -480,7 +473,7 @@ async function StockMovementsReport({ sp }: { sp: SP }) {
               />
             </div>
           ) : null}
-          <h3 className="mt-2 font-medium">All movements</h3>
+          <h3 className="mt-2 font-medium">All entries</h3>
           <StockMovementsTable rows={rows} from={from} to={to} />
           <CapNote count={rows.length} />
         </>

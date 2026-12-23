@@ -25,10 +25,13 @@ export function RecordPaymentDialog({
   fee,
   today,
   trigger,
+  onPaid,
 }: {
   fee: PayableFee;
   today: string;
   trigger?: React.ReactElement;
+  /** Called after a payment is saved, e.g. to reload a list. */
+  onPaid?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
@@ -36,6 +39,7 @@ export function RecordPaymentDialog({
 
   function onSuccess(state: ActionState) {
     setOpen(false);
+    onPaid?.();
     const { paymentId, message } = state as PaymentActionState;
     toast.success(message ?? "Payment recorded.", {
       duration: 10000,
@@ -51,22 +55,22 @@ export function RecordPaymentDialog({
         render={
           trigger ?? (
             <Button size="sm">
-              <IndianRupeeIcon /> Record payment
+              <IndianRupeeIcon /> Take payment
             </Button>
           )
         }
       />
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Record payment</DialogTitle>
+          <DialogTitle>Take payment</DialogTitle>
           <DialogDescription>
-            {fee.student_name} · {formatMonth(fee.fee_month)} · Due {formatMoney(outstanding)}
+            {fee.student_name} · {formatMonth(fee.fee_month)} · {formatMoney(outstanding)} due
           </DialogDescription>
         </DialogHeader>
         {open ? (
           <ActionForm action={recordPayment} onSuccess={onSuccess} toastOnSuccess={false}>
             <input type="hidden" name="fee_id" value={fee.id} />
-            <Field name="amount" label="Amount (₹)" required hint={`Up to ${formatMoney(outstanding)}`}>
+            <Field name="amount" label="Amount (₹)" required hint={`Change this if they are paying only part of it. Most you can take: ${formatMoney(outstanding)}`}>
               <Input
                 id="amount"
                 name="amount"
@@ -94,7 +98,7 @@ export function RecordPaymentDialog({
                 <Input id="paid_on" name="paid_on" type="date" max={today} defaultValue={today} required />
               </Field>
             </div>
-            <Field name="reference" label="Reference" hint="UPI ref, cheque or transaction no. (optional)">
+            <Field name="reference" label="UPI or cheque number" hint="Optional">
               <Input id="reference" name="reference" maxLength={100} autoComplete="off" />
             </Field>
             <Field name="notes" label="Notes">
@@ -122,13 +126,13 @@ export function AddFeeRecordDialog({
 }) {
   return (
     <FormDialog
-      title="Add fee record"
-      description="For a student who joined mid-month, or to re-issue a voided fee."
+      title="Add one fee"
+      description="For a student who joined mid-month, or to replace a cancelled fee."
       action={createFeeRecord}
       trigger={
         trigger ?? (
           <Button variant="outline">
-            <PlusIcon /> Add fee record
+            <PlusIcon /> Add one fee
           </Button>
         )
       }
@@ -152,13 +156,13 @@ export function AddFeeRecordDialog({
       <Field name="month" label="Month" required>
         <Input id="month" name="month" type="month" defaultValue={defaultMonth} required />
       </Field>
-      <Field name="base_fee" label="Custom fee (₹)" hint="Leave blank to use the student's normal monthly fee.">
+      <Field name="base_fee" label="Different fee (₹)" hint="Leave blank to use the student's normal monthly fee.">
         <Input id="base_fee" name="base_fee" type="number" inputMode="decimal" min={0} step="0.01" />
       </Field>
       <Field name="notes" label="Notes">
         <Textarea id="notes" name="notes" rows={2} maxLength={500} />
       </Field>
-      <SubmitButton pendingText="Saving…">Add fee record</SubmitButton>
+      <SubmitButton pendingText="Saving…">Add fee</SubmitButton>
     </FormDialog>
   );
 }

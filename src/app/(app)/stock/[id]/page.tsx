@@ -78,7 +78,7 @@ export default async function StockItemPage({ params }: PageProps<"/stock/[id]">
         <Alert variant="destructive" className="mb-4">
           <AlertTriangleIcon />
           <AlertDescription>
-            Low stock: {item.balance} {item.unit} left (reorder level {item.reorder_level}). Time to reorder.
+            Low stock: {item.balance} {item.unit} left (alert set at {item.reorder_level}). Time to buy more.
           </AlertDescription>
         </Alert>
       ) : null}
@@ -97,12 +97,12 @@ export default async function StockItemPage({ params }: PageProps<"/stock/[id]">
             <Detail label="Status">
               {item.active ? <LowStockBadge low={item.is_low_stock} /> : <span className="text-muted-foreground">Inactive</span>}
             </Detail>
-            <Detail label="Reorder level">
+            <Detail label="Low-stock alert at">
               {item.reorder_level} {item.unit}
             </Detail>
-            <Detail label="Stock value (cost)">{formatMoney(stockValue)}</Detail>
+            <Detail label="Stock value">{formatMoney(stockValue)}</Detail>
             <Detail label="Cost price">{item.cost_price == null ? "—" : formatMoney(item.cost_price)}</Detail>
-            <Detail label="Sale price">{item.sale_price == null ? "—" : formatMoney(item.sale_price)}</Detail>
+            <Detail label="Selling price">{item.sale_price == null ? "—" : formatMoney(item.sale_price)}</Detail>
             <Detail label="Category">{item.category}</Detail>
             <Detail label="Added">{formatDate(item.created_at)}</Detail>
             {item.notes ? (
@@ -114,10 +114,10 @@ export default async function StockItemPage({ params }: PageProps<"/stock/[id]">
         </CardContent>
       </Card>
 
-      <h2 className="mb-3 text-lg font-semibold">Movements</h2>
+      <h2 className="mb-3 text-lg font-semibold">History</h2>
       {error ? (
         <Alert variant="destructive">
-          <AlertDescription>Could not load movements: {error.message}</AlertDescription>
+          <AlertDescription>Could not load the history: {error.message}</AlertDescription>
         </Alert>
       ) : (
         <MovementsTable movements={movements ?? []} isAdmin={isAdmin} showItem={false} filename={`stock-${item.sku}`} />

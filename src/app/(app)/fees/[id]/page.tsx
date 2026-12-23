@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 import { voidFeeRecord, voidPayment } from "../actions";
 import { AddFeeRecordDialog, RecordPaymentDialog } from "../fee-dialogs";
 
-export const metadata: Metadata = { title: "Fee record" };
+export const metadata: Metadata = { title: "Fee" };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -32,7 +32,7 @@ export default async function FeeRecordPage({ params }: PageProps<"/fees/[id]">)
   if (error) {
     return (
       <Alert variant="destructive">
-        <AlertDescription>Could not load this fee record: {error.message}</AlertDescription>
+        <AlertDescription>Could not load this fee: {error.message}</AlertDescription>
       </Alert>
     );
   }
@@ -80,7 +80,7 @@ export default async function FeeRecordPage({ params }: PageProps<"/fees/[id]">)
               <RecordPaymentDialog
                 fee={{ id: fee.id, outstanding, fee_month: fee.fee_month, student_name: fee.student_name }}
                 today={today}
-                trigger={<Button>Record payment</Button>}
+                trigger={<Button>Take payment</Button>}
               />
             ) : null}
             {canStaff && isVoid ? (
@@ -88,7 +88,7 @@ export default async function FeeRecordPage({ params }: PageProps<"/fees/[id]">)
                 students={[{ id: fee.student_id, label: fee.student_name }]}
                 defaultStudentId={fee.student_id}
                 defaultMonth={monthKey}
-                trigger={<Button variant="outline">Re-issue fee</Button>}
+                trigger={<Button variant="outline">Create a new fee</Button>}
               />
             ) : null}
           </>
@@ -97,18 +97,18 @@ export default async function FeeRecordPage({ params }: PageProps<"/fees/[id]">)
 
       {isVoid ? (
         <Alert className="mb-4">
-          <AlertTitle>This fee record is void</AlertTitle>
+          <AlertTitle>This fee was cancelled</AlertTitle>
           <AlertDescription>
             Reason: {fee.void_reason ?? "—"}
             <br />
-            Voided {formatDate(fee.voided_at)}
+            Cancelled {formatDate(fee.voided_at)}
             {voidedBy?.full_name ? ` by ${voidedBy.full_name}` : ""}.
           </AlertDescription>
         </Alert>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-1">
+      <div className="grid gap-4 xl:grid-cols-3">
+        <Card className="xl:col-span-1">
           <CardHeader>
             <CardTitle className="flex items-center justify-between gap-2">
               Fee <FeeStatusBadge status={fee.status} />
@@ -122,11 +122,11 @@ export default async function FeeRecordPage({ params }: PageProps<"/fees/[id]">)
               <dd className="text-right tabular-nums">{formatMoney(fee.base_fee)}</dd>
               <dt className="text-muted-foreground">Discount</dt>
               <dd className="text-right tabular-nums">− {formatMoney(fee.discount_amount)}</dd>
-              <dt className="font-medium">Payable</dt>
+              <dt className="font-medium">To pay</dt>
               <dd className="text-right font-medium tabular-nums">{formatMoney(fee.payable)}</dd>
               <dt className="text-muted-foreground">Paid</dt>
               <dd className="text-right tabular-nums text-emerald-700 dark:text-emerald-400">{formatMoney(fee.amount_paid)}</dd>
-              <dt className="font-medium">Balance</dt>
+              <dt className="font-medium">Still due</dt>
               <dd
                 className={cn(
                   "text-right font-semibold tabular-nums",
@@ -137,7 +137,7 @@ export default async function FeeRecordPage({ params }: PageProps<"/fees/[id]">)
               </dd>
               <dt className="text-muted-foreground">Due date</dt>
               <dd className="text-right">{formatDate(fee.due_date)}</dd>
-              <dt className="text-muted-foreground">Father / guardian</dt>
+              <dt className="text-muted-foreground">Parent / guardian</dt>
               <dd className="text-right">
                 {fee.guardian_name}
                 <span className="block text-xs text-muted-foreground">{fee.guardian_phone}</span>
@@ -147,7 +147,7 @@ export default async function FeeRecordPage({ params }: PageProps<"/fees/[id]">)
           </CardContent>
         </Card>
 
-        <div className="grid content-start gap-4 lg:col-span-2">
+        <div className="grid content-start gap-4 xl:col-span-2">
           <Card>
             <CardHeader>
               <CardTitle>Payments</CardTitle>
@@ -159,11 +159,10 @@ export default async function FeeRecordPage({ params }: PageProps<"/fees/[id]">)
                     <TableHeader>
                       <TableRow>
                         <TableHead>Receipt</TableHead>
-                        <TableHead>Date</TableHead>
-                        <TableHead>Mode</TableHead>
+                        <TableHead className="@max-lg/table:hidden">Date</TableHead>
+                        <TableHead className="@max-lg/table:hidden">Paid by</TableHead>
                         <TableHead className="text-right">Amount</TableHead>
-                        <TableHead>Reference</TableHead>
-                        <TableHead>Recorded by</TableHead>
+                        <TableHead className="@max-lg/table:hidden">Taken by</TableHead>
                         <TableHead />
                       </TableRow>
                     </TableHeader>
@@ -174,14 +173,21 @@ export default async function FeeRecordPage({ params }: PageProps<"/fees/[id]">)
                             <Link href={`/fees/receipt/${p.id}`} className="font-medium hover:underline">
                               {p.receipt_no}
                             </Link>
+                            <span className="block text-sm text-muted-foreground @lg/table:hidden">{formatDate(p.paid_on)}</span>
                           </TableCell>
-                          <TableCell className="whitespace-nowrap">{formatDate(p.paid_on)}</TableCell>
-                          <TableCell>{PAYMENT_MODE_LABEL[p.mode] ?? p.mode}</TableCell>
+                          <TableCell className="whitespace-nowrap @max-lg/table:hidden">{formatDate(p.paid_on)}</TableCell>
+                          <TableCell className="@max-lg/table:hidden">
+                            {PAYMENT_MODE_LABEL[p.mode] ?? p.mode}
+                            {p.reference ? (
+                              <span className="block max-w-40 truncate text-sm text-muted-foreground" title={p.reference}>
+                                {p.reference}
+                              </span>
+                            ) : null}
+                          </TableCell>
                           <TableCell className={cn("text-right tabular-nums", p.voided && "line-through")}>
                             {formatMoney(p.amount)}
                           </TableCell>
-                          <TableCell className="max-w-48 truncate">{p.reference ?? "—"}</TableCell>
-                          <TableCell className="whitespace-nowrap">{p.recorded_by_name ?? "—"}</TableCell>
+                          <TableCell className="whitespace-nowrap @max-lg/table:hidden">{p.recorded_by_name ?? "—"}</TableCell>
                           <TableCell className="whitespace-nowrap text-right">
                             {p.voided ? (
                               <span className="inline-flex flex-col items-end gap-0.5">
@@ -192,9 +198,9 @@ export default async function FeeRecordPage({ params }: PageProps<"/fees/[id]">)
                               <VoidDialog
                                 id={p.id}
                                 action={voidPayment}
-                                title="Void this payment?"
-                                description={`Receipt ${p.receipt_no} for ${formatMoney(p.amount)} will no longer count, and the balance goes back up. This cannot be undone.`}
-                                confirmLabel="Void payment"
+                                title="Cancel this payment?"
+                                description={`Receipt ${p.receipt_no} for ${formatMoney(p.amount)} will no longer count, and the amount due goes back up. You cannot undo this.`}
+                                confirmLabel="Yes, cancel payment"
                               />
                             ) : null}
                           </TableCell>
@@ -227,7 +233,7 @@ export default async function FeeRecordPage({ params }: PageProps<"/fees/[id]">)
                     </li>
                   ))}
                 </ul>
-                <p className="mt-2 text-xs text-muted-foreground">The total discount is capped at the monthly fee.</p>
+                <p className="mt-2 text-xs text-muted-foreground">A discount can never be more than the monthly fee.</p>
               </CardContent>
             </Card>
           ) : null}
@@ -235,23 +241,23 @@ export default async function FeeRecordPage({ params }: PageProps<"/fees/[id]">)
           {isAdmin && !isVoid ? (
             <Card>
               <CardHeader>
-                <CardTitle>Void this fee record</CardTitle>
+                <CardTitle>Created by mistake?</CardTitle>
               </CardHeader>
               <CardContent className="grid gap-2 text-sm text-muted-foreground">
                 <p>
-                  Use this if the fee was created by mistake. The record stays in the history but no longer counts.
+                  Cancel this fee if it should not be there. It stays in the history but no longer counts.
                   {livePayments.length
-                    ? ` First void the ${livePayments.length} payment${livePayments.length === 1 ? "" : "s"} above.`
+                    ? ` First cancel the ${livePayments.length} payment${livePayments.length === 1 ? "" : "s"} above.`
                     : ""}
                 </p>
                 <div>
                   <VoidDialog
                     id={fee.id}
                     action={voidFeeRecord}
-                    title="Void this fee record?"
-                    description="All payments on it must be voided first. You can re-issue a new fee for the same month afterwards."
-                    label="Void fee record"
-                    confirmLabel="Void fee record"
+                    title="Cancel this fee?"
+                    description="Cancel any payments on it first. You can create a new fee for the same month afterwards."
+                    label="Cancel this fee"
+                    confirmLabel="Yes, cancel fee"
                   />
                 </div>
               </CardContent>

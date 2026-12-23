@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState } from "react";
 import { toast } from "sonner";
 import { initialActionState, type ActionState } from "@/lib/actions";
 import { Button } from "@/components/ui/button";
@@ -22,13 +22,15 @@ export function ActionFormButton({
   confirm?: string;
   children: React.ReactNode;
 } & Omit<React.ComponentProps<typeof Button>, "type" | "children" | "formAction">) {
-  const [state, formAction] = useActionState(action, initialActionState);
-
-  useEffect(() => {
-    if (!state.at || !state.message) return;
-    if (state.ok) toast.success(state.message);
-    else toast.error(state.message);
-  }, [state]);
+  // Report here, not in an effect: the refreshed page may no longer have this button.
+  const [, formAction] = useActionState<ActionState, FormData>(async (prev, formData) => {
+    const result = await action(prev, formData);
+    if (result.message) {
+      if (result.ok) toast.success(result.message);
+      else toast.error(result.message);
+    }
+    return result;
+  }, initialActionState);
 
   return (
     <form

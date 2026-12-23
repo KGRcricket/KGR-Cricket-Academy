@@ -11,7 +11,7 @@ export function LoginForm({ next }: { next?: string }) {
   return (
     <ActionForm action={signIn} toastOnSuccess={false}>
       <input type="hidden" name="next" value={next ?? ""} />
-      <Field name="email" label="Email or Login ID" hint="Students: use the Login ID the academy gave you (e.g. STU-0002).">
+      <Field name="email" label="Email or Login ID" hint="Students and parents: use your Login ID, like STU-0002.">
         <Input id="email" name="email" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} required autoFocus />
       </Field>
       <Field name="password" label="Password">

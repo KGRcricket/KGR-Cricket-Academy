@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeftIcon } from "lucide-react";
+import { BrandMark } from "@/components/brand-mark";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
+import { BRAND_NAME } from "@/lib/brand";
 import { formatDate, formatMoney, formatMonth, PAYMENT_MODE_LABEL } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -42,7 +44,7 @@ export async function ReceiptView({ paymentId, backHref, backLabel }: { paymentI
       .lte("created_at", payment.created_at),
   ]);
 
-  const academyName = settings?.academy_name ?? "Cricket Academy";
+  const academyName = settings?.academy_name ?? BRAND_NAME;
   const paidTotal = (paidSoFar ?? []).reduce((t, p) => t + Number(p.amount), 0);
   const balanceAfter = fee ? Math.max(Number(fee.payable) - paidTotal, 0) : null;
   const amount = Number(payment.amount);
@@ -61,21 +63,22 @@ export async function ReceiptView({ paymentId, backHref, backLabel }: { paymentI
         {payment.voided ? (
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 grid place-items-center text-[7rem] font-black tracking-widest text-red-600/20 select-none sm:text-[9rem] print:text-red-600/30"
+            className="pointer-events-none absolute inset-0 grid place-items-center text-[4rem] font-black tracking-widest text-red-600/20 select-none sm:text-[6rem] print:text-red-600/30"
             style={{ transform: "rotate(-24deg)" }}
           >
-            VOID
+            CANCELLED
           </div>
         ) : null}
 
         <div className="flex flex-col gap-1 border-b border-zinc-300 pb-4 text-center">
+          <BrandMark className="mx-auto mb-2 h-24" />
           <h1 className="text-2xl font-bold">{academyName}</h1>
           <p className="text-sm font-medium tracking-wide text-zinc-600 uppercase">Fee receipt</p>
         </div>
 
         {payment.voided ? (
           <p className="mt-4 rounded-md border border-red-300 bg-red-50 p-2 text-sm text-red-800">
-            This receipt has been cancelled (void){payment.void_reason ? `: ${payment.void_reason}` : ""}.
+            This receipt has been cancelled{payment.void_reason ? `: ${payment.void_reason}` : ""}.
           </p>
         ) : null}
 
@@ -99,7 +102,7 @@ export async function ReceiptView({ paymentId, backHref, backLabel }: { paymentI
             <dd className="font-semibold">{formatMonth(payment.fee_month)}</dd>
           </div>
           <div>
-            <dt className="text-zinc-500">Father / guardian</dt>
+            <dt className="text-zinc-500">Parent / guardian</dt>
             <dd>{fee?.guardian_name ?? "—"}</dd>
           </div>
           <div className="text-right">
@@ -120,7 +123,7 @@ export async function ReceiptView({ paymentId, backHref, backLabel }: { paymentI
 
         <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
           <div>
-            <dt className="text-zinc-500">Payment mode</dt>
+            <dt className="text-zinc-500">Paid by</dt>
             <dd>{PAYMENT_MODE_LABEL[payment.mode] ?? payment.mode}</dd>
           </div>
           <div className="text-right">
@@ -132,7 +135,7 @@ export async function ReceiptView({ paymentId, backHref, backLabel }: { paymentI
             <dd className="tabular-nums">{fee ? formatMoney(fee.payable) : "—"}</dd>
           </div>
           <div className="text-right">
-            <dt className="text-zinc-500">{payment.voided ? "Balance due" : "Balance due after this payment"}</dt>
+            <dt className="text-zinc-500">{payment.voided ? "Still due" : "Still due after this payment"}</dt>
             <dd className="font-semibold tabular-nums">{balanceAfter === null ? "—" : formatMoney(balanceAfter)}</dd>
           </div>
         </dl>

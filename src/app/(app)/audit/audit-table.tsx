@@ -99,14 +99,14 @@ export function AuditTable({ entries, filename }: { entries: AuditEntry[]; filen
     <DataTable
       columns={columns}
       data={entries}
-      searchPlaceholder="Search user, record, field…"
+      searchPlaceholder="Search the log"
       emptyMessage="No changes found."
       pageSize={50}
       toolbar={
         <ExportButtons
           rows={exportRows}
           filename={filename}
-          sheetName="Audit log"
+          sheetName="Activity log"
           columns={[
             { key: "changed_at", label: "When" },
             { key: "user", label: "Who" },

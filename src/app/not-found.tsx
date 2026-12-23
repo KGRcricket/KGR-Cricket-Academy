@@ -9,7 +9,7 @@ export default function NotFound() {
         <p className="text-sm text-muted-foreground">That page or record doesn&apos;t exist.</p>
         <div>
           <Link href="/" className={buttonVariants()}>
-            Go to dashboard
+            Go to home
           </Link>
         </div>
       </div>

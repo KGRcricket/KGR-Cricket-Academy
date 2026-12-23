@@ -22,7 +22,7 @@ export function Field({
 }) {
   const errors = useFieldErrors()?.[name];
   return (
-    <div className={cn("grid gap-1.5", className)} data-invalid={errors ? true : undefined}>
+    <div className={cn("grid content-start gap-1.5", className)} data-invalid={errors ? true : undefined}>
       <Label htmlFor={name}>
         {label}
         {required ? <span className="text-destructive"> *</span> : null}

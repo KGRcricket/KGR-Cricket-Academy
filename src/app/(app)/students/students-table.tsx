@@ -4,43 +4,61 @@ import Link from "next/link";
 import { DataTable, type ColumnDef } from "@/components/data-table";
 import { ExportButtons } from "@/components/export-buttons";
 import { StudentStatusBadge } from "@/components/status-badge";
+import { StudentAvatar } from "@/components/student-avatar";
 import type { VStudent } from "@/lib/database.types";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 
-const columns: ColumnDef<VStudent, unknown>[] = [
-  { accessorKey: "student_code", header: "ID" },
+type Row = VStudent & { photo: string | null };
+
+const columns: ColumnDef<Row, unknown>[] = [
   {
-    accessorKey: "full_name",
-    header: "Name",
+    id: "student",
+    header: "Student",
+    meta: { cardTitle: true },
+    accessorFn: (s) => `${s.full_name} ${s.student_code}`,
     cell: ({ row }) => (
-      <Link href={`/students/${row.original.id}`} className="font-medium hover:underline">
-        {row.original.full_name}
+      <Link href={`/students/${row.original.id}`} className="flex items-center gap-3 font-semibold hover:underline">
+        <StudentAvatar name={row.original.full_name} photo={row.original.photo} />
+        <span className="min-w-0">
+          {row.original.full_name}
+          <span className="block text-sm font-normal text-muted-foreground">{row.original.student_code}</span>
+        </span>
       </Link>
     ),
   },
-  { accessorKey: "guardian_name", header: "Father / guardian" },
-  { accessorKey: "guardian_phone", header: "Phone" },
-  { accessorKey: "training_type", header: "Training" },
-  { accessorKey: "monthly_fee", header: "Monthly fee", cell: ({ getValue }) => formatMoney(getValue() as number) },
   {
-    accessorKey: "outstanding",
-    header: "Outstanding",
+    id: "parent",
+    header: "Parent / guardian",
+    accessorFn: (s) => `${s.guardian_name} ${s.guardian_phone} ${s.alt_phone ?? ""}`,
     cell: ({ row }) => (
-      <span className={row.original.outstanding > 0 ? "font-medium text-red-700 dark:text-red-400" : ""}>
-        {formatMoney(row.original.outstanding)}
+      <span>
+        {row.original.guardian_name}
+        <a href={`tel:${row.original.guardian_phone.replace(/\s/g, "")}`} className="block text-sm text-primary underline underline-offset-4">
+          {row.original.guardian_phone}
+        </a>
       </span>
     ),
   },
-  { accessorKey: "join_date", header: "Joined", cell: ({ getValue }) => formatDate(getValue() as string) },
+  { accessorKey: "training_type", header: "Training" },
+  {
+    accessorKey: "outstanding",
+    header: "Fees due",
+    cell: ({ row }) =>
+      row.original.outstanding > 0 ? (
+        <span className="font-semibold text-red-700 tabular-nums">{formatMoney(row.original.outstanding)}</span>
+      ) : (
+        <span className="text-emerald-700">All paid</span>
+      ),
+  },
   { accessorKey: "status", header: "Status", cell: ({ row }) => <StudentStatusBadge status={row.original.status} /> },
 ];
 
-export function StudentsTable({ students }: { students: VStudent[] }) {
+export function StudentsTable({ students }: { students: Row[] }) {
   return (
     <DataTable
       columns={columns}
       data={students}
-      searchPlaceholder="Search name, ID, phone…"
+      searchPlaceholder="Search by name, ID or phone"
       emptyMessage="No students found."
       toolbar={
         <ExportButtons
@@ -51,12 +69,12 @@ export function StudentsTable({ students }: { students: VStudent[] }) {
             { key: "student_code", label: "Student ID" },
             { key: "full_name", label: "Name" },
             { key: "date_of_birth", label: "Date of birth" },
-            { key: "guardian_name", label: "Father/Guardian" },
+            { key: "guardian_name", label: "Parent/Guardian" },
             { key: "guardian_phone", label: "Phone" },
             { key: "alt_phone", label: "Alternate phone" },
             { key: "training_type", label: "Training type" },
             { key: "monthly_fee", label: "Monthly fee" },
-            { key: "outstanding", label: "Outstanding" },
+            { key: "outstanding", label: "Fees due" },
             { key: "join_date", label: "Joining date" },
             { key: "status", label: "Status" },
           ]}

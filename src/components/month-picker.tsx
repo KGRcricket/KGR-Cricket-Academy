@@ -21,12 +21,12 @@ export function MonthPicker({ value, param = "month" }: { value: string; param?:
   }
 
   return (
-    <div className="flex items-center gap-1">
-      <Button variant="outline" size="icon-sm" onClick={() => go(shiftMonth(value, -1))} aria-label="Previous month">
+    <div className="flex items-center gap-2">
+      <Button variant="outline" size="icon" onClick={() => go(shiftMonth(value, -1))} aria-label="Previous month">
         <ChevronLeftIcon />
       </Button>
-      <Input type="month" value={value} onChange={(e) => go(e.target.value)} className="h-8 w-40" aria-label="Month" />
-      <Button variant="outline" size="icon-sm" onClick={() => go(shiftMonth(value, 1))} aria-label="Next month">
+      <Input type="month" value={value} onChange={(e) => go(e.target.value)} className="w-44" aria-label="Month" />
+      <Button variant="outline" size="icon" onClick={() => go(shiftMonth(value, 1))} aria-label="Next month">
         <ChevronRightIcon />
       </Button>
     </div>

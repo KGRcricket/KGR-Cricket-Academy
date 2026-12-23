@@ -1,6 +1,8 @@
 import "server-only";
 import { cache } from "react";
 import { requireStudent } from "@/lib/auth";
+import { BRAND_NAME } from "@/lib/brand";
+import { loadPhotoUrls } from "@/lib/photos";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -12,7 +14,7 @@ export const getPortalData = cache(async () => {
   const { studentId } = session;
   const supabase = await createClient();
 
-  const [{ data: student }, { data: fees }, { data: payments }, { data: discounts }, { data: kit }, { data: settings }] =
+  const [{ data: student }, { data: fees }, { data: payments }, { data: discounts }, { data: kit }, { data: settings }, photos, { data: attendance }] =
     await Promise.all([
       supabase.from("v_students").select("*").eq("id", studentId).maybeSingle(),
       supabase.from("v_fee_records").select("*").eq("student_id", studentId).neq("status", "void").order("fee_month", { ascending: false }),
@@ -20,15 +22,20 @@ export const getPortalData = cache(async () => {
       supabase.from("v_discounts").select("*").eq("student_id", studentId).order("from_month", { ascending: false }),
       supabase.from("v_stock_transactions").select("*").eq("student_id", studentId).eq("voided", false).order("txn_date", { ascending: false }),
       supabase.from("academy_settings").select("academy_name").maybeSingle(),
+      loadPhotoUrls(studentId),
+      supabase.from("v_attendance_months").select("*").eq("student_id", studentId).order("month", { ascending: false }),
     ]);
 
   return {
     session,
     student,
+    photo: photos.get(studentId) ?? null,
     fees: fees ?? [],
     payments: payments ?? [],
     discounts: discounts ?? [],
     kit: kit ?? [],
-    academyName: settings?.academy_name ?? "Cricket Academy",
+    /** One row per month, newest first. */
+    attendance: attendance ?? [],
+    academyName: settings?.academy_name ?? BRAND_NAME,
   };
 });

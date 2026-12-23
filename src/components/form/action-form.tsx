@@ -10,10 +10,21 @@ type Action = (prev: ActionState, formData: FormData) => Promise<ActionState>;
 const FieldErrorsContext = createContext<ActionState["fieldErrors"]>(undefined);
 export const useFieldErrors = () => useContext(FieldErrorsContext);
 
+function showResult(result: ActionState, toastOnSuccess: boolean) {
+  if (!result.message) return;
+  if (!result.ok) toast.error(result.message);
+  else if (toastOnSuccess) toast.success(result.message);
+}
+
 /**
  * <form> bound to a server action via useActionState.
  * Shows a toast with the result, exposes field errors to <Field>, and calls
- * onSuccess (e.g. to close a dialog). Works without JavaScript too.
+ * onSuccess (e.g. to close a dialog).
+ *
+ * With onSuccess, the result is reported as soon as the action returns, not in
+ * an effect: the refreshed page may remove this form (a cancelled payment has no
+ * Cancel button, a paid fee leaves the "Still due" list) and its effects with it.
+ * Without onSuccess the action is passed as is, so the form works without JavaScript.
  */
 export function ActionForm({
   action,
@@ -30,23 +41,25 @@ export function ActionForm({
   resetOnSuccess?: boolean;
   toastOnSuccess?: boolean;
 }) {
-  const [state, formAction] = useActionState(action, initialActionState);
+  const reportNow = onSuccess !== undefined;
+  const [state, formAction] = useActionState<ActionState, FormData>(
+    reportNow
+      ? async (prev, formData) => {
+          const result = await action(prev, formData);
+          showResult(result, toastOnSuccess);
+          if (result.ok) onSuccess(result);
+          return result;
+        }
+      : action,
+    initialActionState,
+  );
   const formRef = useRef<HTMLFormElement>(null);
-  const onSuccessRef = useRef(onSuccess);
-  useEffect(() => {
-    onSuccessRef.current = onSuccess;
-  });
 
   useEffect(() => {
     if (!state.at) return;
-    if (state.ok) {
-      if (toastOnSuccess && state.message) toast.success(state.message);
-      if (resetOnSuccess) formRef.current?.reset();
-      onSuccessRef.current?.(state);
-    } else if (state.message) {
-      toast.error(state.message);
-    }
-  }, [state, resetOnSuccess, toastOnSuccess]);
+    if (!reportNow) showResult(state, toastOnSuccess);
+    if (state.ok && resetOnSuccess) formRef.current?.reset();
+  }, [state, reportNow, resetOnSuccess, toastOnSuccess]);
 
   return (
     <FieldErrorsContext.Provider value={state.ok ? undefined : state.fieldErrors}>

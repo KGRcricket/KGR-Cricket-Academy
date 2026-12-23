@@ -10,13 +10,13 @@ export const metadata: Metadata = { title: { default: "Student portal", template
 /** Student / parent side: its own menu, look and pages. */
 export default async function PortalLayout({ children }: LayoutProps<"/portal">) {
   if (!supabaseUrl || !supabaseKey) return <SetupNotice />;
-  const { session, student, fees, academyName } = await getPortalData();
+  const { session, student, photo, fees, academyName } = await getPortalData();
 
   return (
     <PortalShell
       academyName={academyName}
       studentName={student?.full_name ?? session.profile.full_name ?? "Student"}
-      studentCode={student?.student_code ?? ""}
+      photo={photo}
       dueCount={fees.filter((f) => f.outstanding > 0).length}
       signOut={signOut}
     >
