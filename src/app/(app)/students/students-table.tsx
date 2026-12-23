@@ -77,15 +77,12 @@ export function StudentsTable({ students }: { students: Row[] }) {
             <span className="min-w-0 flex-1">
               <span className="line-clamp-2 text-base leading-tight font-semibold wrap-anywhere">{s.full_name}</span>
               <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-muted-foreground">
-                {s.student_code} <StudentStatusBadge status={s.status} className="px-1.5" />
+                {s.student_code}
+                {s.outstanding > 0 ? <span className="font-semibold text-red-700 tabular-nums">{formatMoney(s.outstanding)} due</span> : null}
               </span>
             </span>
             <span className="shrink-0 text-right text-sm">
-              {s.outstanding > 0 ? (
-                <span className="font-semibold text-red-700 tabular-nums">{formatMoney(s.outstanding)} due</span>
-              ) : (
-                <span className="text-emerald-700">All paid</span>
-              )}
+              <StudentStatusBadge status={s.status} />
               <span className="mt-0.5 block text-muted-foreground">{s.session ? sessionLabel(s.session) : "No session"}</span>
             </span>
           </>
