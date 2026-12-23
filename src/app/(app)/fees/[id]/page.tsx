@@ -117,7 +117,7 @@ export default async function FeeRecordPage({ params }: PageProps<"/fees/[id]">)
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
               <dt className="text-muted-foreground">Month</dt>
               <dd className="text-right">{formatMonth(fee.fee_month)}</dd>
               <dt className="text-muted-foreground">Fee</dt>

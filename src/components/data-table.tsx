@@ -25,6 +25,8 @@ declare module "@tanstack/react-table" {
   interface ColumnMeta<TData extends RowData, TValue> {
     /** On small screens each row becomes a card; this column is its heading. */
     cardTitle?: boolean;
+    /** Names and other free text: long ones go on two lines, so the table is not wider than the page. Headings do this too. */
+    wrap?: boolean;
   }
 }
 
@@ -95,7 +97,7 @@ export function DataTable<T>({
       ) : null}
 
       <div className="@4xl/list:overflow-x-auto @4xl/list:rounded-xl @4xl/list:border @4xl/list:bg-card">
-        <Table>
+        <Table className="@max-4xl/list:block">
           <TableHeader className="@max-4xl/list:hidden">
             {table.getHeaderGroups().map((hg) => (
               <TableRow key={hg.id}>
@@ -118,7 +120,7 @@ export function DataTable<T>({
               </TableRow>
             ))}
           </TableHeader>
-          <TableBody className="@max-4xl/list:grid @max-4xl/list:gap-3 @2xl/list:@max-4xl/list:grid-cols-2">
+          <TableBody className="@max-4xl/list:grid @max-4xl/list:gap-3 @max-2xl/list:grid-cols-1 @2xl/list:@max-4xl/list:grid-cols-2">
             {rows.length ? (
               rows.map((row) => (
                 <TableRow key={row.id} className={cn("@max-4xl/list:flex @max-4xl/list:flex-col @max-4xl/list:rounded-xl @max-4xl/list:border! @max-4xl/list:bg-card @max-4xl/list:p-4", openByCard && "@max-4xl/list:relative @max-4xl/list:active:bg-muted", rowClassName?.(row.original))}>
@@ -127,7 +129,9 @@ export function DataTable<T>({
                       key={cell.id}
                       data-label={typeof cell.column.columnDef.header === "string" ? cell.column.columnDef.header : ""}
                       className={cn(
-                        "px-3 py-3 @max-4xl/list:px-0 @max-4xl/list:whitespace-normal @max-4xl/list:empty:hidden",
+                        // Links get a finger-sized area on phones without moving anything.
+                        "px-3 py-3 @max-4xl/list:wrap-anywhere @max-4xl/list:px-0 @max-4xl/list:whitespace-normal @max-4xl/list:empty:hidden",
+                        (cell.column.columnDef.meta?.wrap || cell.column.columnDef.meta?.cardTitle) && "@4xl/list:min-w-32 @4xl/list:whitespace-normal",
                         openByCard &&
                           (cell.column.columnDef.meta?.cardTitle
                             ? "@max-4xl/list:[&>a]:after:absolute @max-4xl/list:[&>a]:after:inset-0 @max-4xl/list:[&>a]:after:rounded-xl"
@@ -135,7 +139,7 @@ export function DataTable<T>({
                         cell.column.columnDef.meta?.cardTitle
                           ? "@max-4xl/list:order-first @max-4xl/list:pt-0 @max-4xl/list:text-lg"
                           : cell.column.columnDef.header
-                            ? "@max-4xl/list:flex @max-4xl/list:items-start @max-4xl/list:justify-between @max-4xl/list:gap-6 @max-4xl/list:py-1.5 @max-4xl/list:text-right @max-4xl/list:before:text-left @max-4xl/list:before:text-muted-foreground @max-4xl/list:before:content-[attr(data-label)]"
+                            ? "@max-4xl/list:[&_a]:-my-2.5 @max-4xl/list:[&_a]:py-2.5 @max-4xl/list:flex @max-4xl/list:items-start @max-4xl/list:justify-between @max-4xl/list:gap-6 @max-4xl/list:py-1.5 @max-4xl/list:text-right @max-4xl/list:[&>*]:min-w-0 @max-4xl/list:before:shrink-0 @max-4xl/list:before:text-left @max-4xl/list:before:text-muted-foreground @max-4xl/list:before:content-[attr(data-label)]"
                             : "@max-4xl/list:pt-3 @max-4xl/list:pb-0",
                       )}
                     >

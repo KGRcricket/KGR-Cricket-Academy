@@ -128,7 +128,7 @@ export function DaySheet({
             ["Not marked", count(null), "border bg-card text-muted-foreground"],
           ] as const
         ).map(([label, value, tone]) => (
-          <div key={label} className={cn("flex flex-col-reverse rounded-xl px-4 py-3", tone)}>
+          <div key={label} className={cn("flex flex-col-reverse justify-end rounded-xl px-4 py-3", tone)}>
             <dt className="text-sm font-semibold sm:text-base">{label}</dt>
             <dd className="text-3xl font-bold tabular-nums">{value}</dd>
           </div>
@@ -173,7 +173,7 @@ export function DaySheet({
                 <Link href={`/students/${s.id}`} className="group flex min-h-11 min-w-0 flex-1 basis-44 items-center gap-3 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
                   <StudentAvatar name={s.name} photo={s.photo} />
                   <span className="min-w-0">
-                    <span className="block truncate text-base font-semibold group-hover:underline">{s.name}</span>
+                    <span className="line-clamp-2 text-base leading-tight font-semibold group-hover:underline">{s.name}</span>
                     <span className="block text-sm text-muted-foreground">{s.code}</span>
                   </span>
                 </Link>
@@ -188,7 +188,7 @@ export function DaySheet({
                         // Pressing the chosen one again clears the mark.
                         onClick={() => setEdits((e) => ({ ...e, [s.id]: mark === status ? null : status }))}
                         className={cn(
-                          "flex min-h-12 min-w-28 items-center justify-center gap-2 rounded-lg border-2 px-3 text-base font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60",
+                          "flex min-h-12 min-w-26 items-center justify-center gap-2 rounded-lg border-2 px-3 text-base font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60",
                           mark === status ? SELECTED[status] : "border-input/50 bg-card text-foreground hover:bg-muted",
                         )}
                       >

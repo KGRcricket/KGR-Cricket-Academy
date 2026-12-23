@@ -101,7 +101,7 @@ function CapNote({ count }: { count: number }) {
 
 function Totals({ items }: { items: { label: string; value: React.ReactNode; tone?: "bad" }[] }) {
   return (
-    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 max-sm:[&>:last-child:nth-child(odd)]:col-span-2">
       {items.map((it) => (
         <div key={it.label} className="rounded-xl border bg-card p-4">
           <dt className="text-xs text-muted-foreground">{it.label}</dt>

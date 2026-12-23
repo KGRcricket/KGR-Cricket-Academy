@@ -85,7 +85,7 @@ export function MovementsTable({
       },
       {
         id: "party",
-        header: "Who",
+        header: "Who", meta: { wrap: true },
         accessorFn: (t) => [t.student_name, t.student_code, t.issued_to, t.supplier].filter(Boolean).join(" "),
         cell: ({ row }) => <Party t={row.original} />,
       },

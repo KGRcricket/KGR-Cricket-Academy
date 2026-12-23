@@ -82,7 +82,7 @@ export function StudentFinder({
                   >
                     <StudentAvatar name={s.name} photo={s.photo} />
                     <span className="min-w-0">
-                      <span className="block truncate text-base font-semibold group-hover:underline">{s.name}</span>
+                      <span className="line-clamp-2 text-base leading-tight font-semibold group-hover:underline">{s.name}</span>
                       <span className="block truncate text-sm text-muted-foreground">
                         {s.code} · {s.guardian}
                       </span>

@@ -30,7 +30,7 @@ const columns: ColumnDef<Row, unknown>[] = [
   },
   {
     id: "parent",
-    header: "Parent / guardian",
+    header: "Parent / guardian", meta: { wrap: true },
     accessorFn: (s) => `${s.guardian_name} ${s.guardian_phone} ${s.alt_phone ?? ""}`,
     cell: ({ row }) => (
       <span>

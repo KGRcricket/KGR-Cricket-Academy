@@ -34,7 +34,7 @@ export default async function PortalSendProof({ params }: PageProps<"/portal/fee
           </Panel>
           <Panel title="The academy is checking this" className="self-start">
             <p className="mb-4 text-base text-muted-foreground">Your receipt appears under Receipts as soon as it is accepted.</p>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-base">
+            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-base">
               <dt className="text-muted-foreground">Amount</dt>
               <dd className="text-right font-semibold tabular-nums">{formatMoney(latest.amount)}</dd>
               <dt className="text-muted-foreground">UTR / transaction ID</dt>

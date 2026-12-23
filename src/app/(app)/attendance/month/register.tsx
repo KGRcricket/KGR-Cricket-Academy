@@ -93,7 +93,7 @@ export function Register({ month, rows, lastDay, filters }: { month: string; row
               {rows.map((r) => (
                 <tr key={r.id} className="[&:not(:last-child)>*]:border-b">
                   <th scope="row" className="sticky left-0 z-10 max-w-36 min-w-36 bg-card px-4 py-2 text-left sm:max-w-64 sm:min-w-52">
-                    <Link href={`/students/${r.id}`} className="block font-semibold hover:underline sm:truncate">
+                    <Link href={`/students/${r.id}`} className="block py-2.5 leading-tight font-semibold hover:underline sm:py-0 sm:leading-normal">
                       {r.name}
                     </Link>
                     <span className="block text-sm font-normal text-muted-foreground">{r.code}</span>

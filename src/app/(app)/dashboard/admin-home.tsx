@@ -97,10 +97,9 @@ export async function AdminHome({
         />
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-12">
-        <FeesCard summary={s} month={month} className="xl:col-span-7" />
-
-        <div className="grid gap-6 max-xl:order-first xl:col-span-5">
+      {/* Each column keeps its own height, so a quiet day leaves no stretched, empty cards. On a phone, what needs doing comes first. */}
+      <div className="mt-6 grid items-start gap-6 xl:grid-cols-12">
+        <div className="grid gap-6 max-xl:order-first xl:order-last xl:col-span-5">
           <Card>
             <CardHeader>
               <CardTitle>Waiting for your approval</CardTitle>
@@ -140,21 +139,19 @@ export async function AdminHome({
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Money received today</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {todayPayments.length ? (
+          {todayPayments.length ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>Money received today</CardTitle>
+              </CardHeader>
+              <CardContent>
                 <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
                   <Totals title="How it was paid" rows={totalsBy(todayPayments, "mode")} />
                   <Totals title="Who took it" rows={totalsBy(todayPayments, "recorded_by_name")} />
                 </div>
-              ) : (
-                <p className="text-base text-muted-foreground">No payments yet today.</p>
-              )}
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          ) : null}
 
           {lowItems.length ? (
             <Card>
@@ -166,42 +163,46 @@ export async function AdminHome({
               </CardContent>
             </Card>
           ) : null}
+
+          <OwesMost students={debtors} />
         </div>
 
-        <OwesMost students={debtors} className="xl:col-span-5" />
+        <div className="grid gap-6 xl:col-span-7">
+          <FeesCard summary={s} month={month} />
 
-        <Card className="xl:col-span-7">
-          <CardHeader>
-            <CardTitle>Latest activity</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-1 flex-col">
-            {activity?.length ? (
-              <ul className="divide-y">
-                {activity.map((a) => {
-                  const about = subject(a.new_data ?? a.old_data);
-                  return (
-                    <li key={a.id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5">
-                      <span className="min-w-0">
-                        <span className="text-base font-semibold">{activityTitle(a)}</span>
-                        {about ? <span className="text-base text-muted-foreground"> · {about}</span> : null}
-                      </span>
-                      <span className="text-sm text-muted-foreground">
-                        {a.changed_by ? (names.get(a.changed_by) ?? "Unknown user") : "System"}, {formatDate(a.changed_at)}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <p className="text-base text-muted-foreground">Nothing yet.</p>
-            )}
-            <div className="mt-auto pt-3">
-              <Link href="/audit" className={cn(buttonVariants({ variant: "outline" }), "w-full")}>
-                Open the activity log
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Latest activity</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-1 flex-col">
+              {activity?.length ? (
+                <ul className="divide-y">
+                  {activity.map((a) => {
+                    const about = subject(a.new_data ?? a.old_data);
+                    return (
+                      <li key={a.id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5">
+                        <span className="min-w-0">
+                          <span className="text-base font-semibold">{activityTitle(a)}</span>
+                          {about ? <span className="text-base text-muted-foreground"> · {about}</span> : null}
+                        </span>
+                        <span className="text-sm text-muted-foreground">
+                          {a.changed_by ? (names.get(a.changed_by) ?? "Unknown user") : "System"}, {formatDate(a.changed_at)}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="text-base text-muted-foreground">Nothing yet.</p>
+              )}
+              <div className="mt-auto pt-3">
+                <Link href="/audit" className={cn(buttonVariants({ variant: "outline" }), "w-full")}>
+                  Open the activity log
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </>
   );

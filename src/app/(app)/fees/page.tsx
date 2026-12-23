@@ -82,7 +82,8 @@ export default async function FeesPage({ searchParams }: PageProps<"/fees">) {
             {canStaff ? (
               <>
                 <Link href="/fees/screenshots" className={buttonVariants({ variant: toCheck ? "default" : "outline" })}>
-                  <ImageIcon /> Payment screenshots{toCheck ? ` (${toCheck})` : ""}
+                  <ImageIcon /> <span className="sm:hidden">Screenshots</span>
+                  <span className="max-sm:hidden">Payment screenshots</span>{toCheck ? ` (${toCheck})` : ""}
                 </Link>
                 <AddFeeRecordDialog students={studentOptions} defaultMonth={month} />
                 <GenerateFeesButton month={month} quiet={all.length > 0} />

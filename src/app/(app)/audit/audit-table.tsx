@@ -58,7 +58,7 @@ function Details({ entry }: { entry: AuditEntry }) {
 
 const columns: ColumnDef<AuditEntry, unknown>[] = [
   { accessorKey: "changed_at", header: "When", cell: ({ getValue }) => formatDate(getValue() as string) },
-  { accessorKey: "user", header: "Who" },
+  { accessorKey: "user", header: "Who", meta: { wrap: true } },
   { accessorKey: "table_label", header: "What" },
   {
     accessorKey: "action_label",

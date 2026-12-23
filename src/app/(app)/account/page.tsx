@@ -24,38 +24,40 @@ export default async function AccountPage() {
     <>
       <BackLink href="/" phoneOnly>Home</BackLink>
       <PageHeader title="My account" description="Your details and password." />
-      <div className="grid max-w-2xl gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Your details</CardTitle>
-            <CardDescription>Ask an admin if your name or role needs changing.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <dl className="grid gap-3 text-sm sm:grid-cols-[8rem_1fr]">
-              <dt className="text-muted-foreground">Name</dt>
-              <dd className="font-medium">{profile.full_name || "—"}</dd>
-              <dt className="text-muted-foreground">Email</dt>
-              <dd className="font-medium break-all">{session.email ?? profile.email ?? "—"}</dd>
-              <dt className="text-muted-foreground">Role</dt>
-              <dd className="grid gap-1">
-                <span>
-                  <RoleBadge role={profile.role} />
-                </span>
-                <span className="text-muted-foreground">{ROLE_HINT[profile.role]}</span>
-              </dd>
-            </dl>
-          </CardContent>
-        </Card>
+      <div className="grid items-start gap-6 max-xl:max-w-2xl xl:grid-cols-2">
+        <div className="grid gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Your details</CardTitle>
+              <CardDescription>Ask an admin if your name or role needs changing.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <dl className="grid gap-3 text-sm sm:grid-cols-[8rem_minmax(0,1fr)]">
+                <dt className="text-muted-foreground">Name</dt>
+                <dd className="font-medium">{profile.full_name || "—"}</dd>
+                <dt className="text-muted-foreground">Email</dt>
+                <dd className="font-medium break-all">{session.email ?? profile.email ?? "—"}</dd>
+                <dt className="text-muted-foreground">Role</dt>
+                <dd className="grid gap-1">
+                  <span>
+                    <RoleBadge role={profile.role} />
+                  </span>
+                  <span className="text-muted-foreground">{ROLE_HINT[profile.role]}</span>
+                </dd>
+              </dl>
+            </CardContent>
+          </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Light or dark mode</CardTitle>
-            <CardDescription>Auto uses the same setting as your phone or computer.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ThemeSwitch />
-          </CardContent>
-        </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Light or dark mode</CardTitle>
+              <CardDescription>Auto uses the same setting as your phone or computer.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ThemeSwitch />
+            </CardContent>
+          </Card>
+        </div>
 
         <Card>
           <CardHeader>

@@ -11,7 +11,7 @@ import { isActive, MENU, TABS } from "./menu";
 import { CountBadge, PhoneBar, type ShellProps } from "./parts";
 
 const row =
-  "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-base font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-white/60";
+  "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-base font-medium transition-colors outline-none short:min-h-9 focus-visible:ring-3 focus-visible:ring-white/60";
 
 /** Admin: the whole academy in one dark side menu, grouped by what is being managed. */
 export function AdminShell({ children, ...props }: ShellProps) {
@@ -19,8 +19,8 @@ export function AdminShell({ children, ...props }: ShellProps) {
   const pathname = usePathname();
 
   return (
-    <div className="min-h-dvh [--shell-left:16.5rem] md:grid md:grid-cols-[var(--shell-left)_1fr] print:block">
-      <aside className="sticky top-0 hidden h-dvh flex-col bg-navy p-4 text-white md:flex print:hidden">
+    <div className="min-h-dvh [--shell-left:16.5rem] md:grid md:grid-cols-[var(--shell-left)_minmax(0,1fr)] print:block">
+      <aside className="sticky top-0 hidden h-dvh flex-col bg-navy p-4 text-white short:py-3 md:flex print:hidden">
         <Link href="/" className="flex min-w-0 items-center gap-3">
           <BrandMark className="h-14" />
           <span className="min-w-0">
@@ -33,16 +33,16 @@ export function AdminShell({ children, ...props }: ShellProps) {
           canPay
           title="Find a student"
           trigger={
-            <button type="button" className={cn(row, "mt-5 bg-white/10 text-white/85 hover:bg-white/15 hover:text-white")}>
+            <button type="button" className={cn(row, "mt-5 short:mt-3 bg-white/10 text-white/85 hover:bg-white/15 hover:text-white")}>
               <SearchIcon className="size-5" /> Find a student
             </button>
           }
         />
 
-        <nav aria-label="Main menu" className="-mx-1 mt-3 flex-1 overflow-y-auto px-1 pb-3">
+        <nav aria-label="Main menu" className="-mx-1 mt-3 flex-1 short:mt-2 overflow-y-auto px-1 pb-3">
           {MENU.admin.map((group, i) => (
             <div key={group.title ?? i} className="grid gap-0.5">
-              {group.title ? <p className="mt-4 mb-1 px-3 text-sm text-white/65">{group.title}</p> : null}
+              {group.title ? <p className="mt-4 mb-1 px-3 short:mt-1.5 short:mb-0 text-sm text-white/65">{group.title}</p> : null}
               {group.items.map((item) => {
                 const active = isActive(pathname, item.href);
                 return (
@@ -62,18 +62,21 @@ export function AdminShell({ children, ...props }: ShellProps) {
           ))}
         </nav>
 
-        <div className="grid gap-0.5 border-t border-white/20 pt-3">
-          <ThemeSwitch iconsOnly className="mb-1" />
+        <div className="grid gap-0.5 border-t border-white/20 pt-3 short:flex short:pt-2">
+          {/* On a short screen the menu needs the room; the switch is also on "My account". */}
+          <ThemeSwitch iconsOnly className="mb-1 short:hidden" />
           <Link
             href="/account"
+            title={`My account: ${userName}`}
             aria-current={pathname === "/account" ? "page" : undefined}
-            className={cn(row, pathname === "/account" ? "bg-white text-navy" : "text-white/90 hover:bg-white/10 hover:text-white")}
+            className={cn(row, "min-w-0", pathname === "/account" ? "bg-white text-navy" : "text-white/90 hover:bg-white/10 hover:text-white")}
           >
-            <UserCogIcon className="size-5" />
-            <span className="truncate">{userName}</span>
+            <UserCogIcon className="size-5 shrink-0" />
+            <span className="truncate short:hidden">{userName}</span>
+            <span className="hidden short:inline">Account</span>
           </Link>
-          <form action={signOut}>
-            <button type="submit" className={cn(row, "text-white/90 hover:bg-white/10 hover:text-white")}>
+          <form action={signOut} className="short:shrink-0">
+            <button type="submit" className={cn(row, "whitespace-nowrap text-white/90 hover:bg-white/10 hover:text-white")}>
               <LogOutIcon className="size-5" /> Sign out
             </button>
           </form>

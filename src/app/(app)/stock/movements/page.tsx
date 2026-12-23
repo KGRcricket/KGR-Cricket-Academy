@@ -109,7 +109,7 @@ export default async function StockMovementsPage({ searchParams }: PageProps<"/s
         </Button>
       </Form>
 
-      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 max-sm:[&>:last-child:nth-child(odd)]:col-span-2">
         <StatCard label="Came in" value={qtyIn} hint="Received, plus corrections up" icon={<ArrowDownIcon />} tone="good" />
         <StatCard label="Went out" value={qtyOut} hint="Given, sold, used, plus corrections down" icon={<ArrowUpIcon />} />
         <StatCard label="Money from sales" value={formatMoney(salesValue)} icon={<IndianRupeeIcon />} />

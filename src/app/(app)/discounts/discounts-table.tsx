@@ -49,7 +49,7 @@ export function DiscountsTable({ discounts, isAdmin }: { discounts: VDiscount[];
       },
       {
         accessorKey: "requested_at",
-        header: "Asked by",
+        header: "Asked by", meta: { wrap: true },
         cell: ({ row }) => (
           <span>
             {row.original.requested_by_name || "—"}

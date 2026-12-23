@@ -105,7 +105,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/fees/pa
         </Alert>
       ) : (
         <>
-          <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4 max-lg:[&>:last-child:nth-child(odd)]:col-span-2">
             <StatCard label="Total received" value={formatMoney(total)} hint={`${live.length} payments`} tone="good" />
             {byMode.map((r) => (
               <StatCard

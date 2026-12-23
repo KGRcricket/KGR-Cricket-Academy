@@ -23,7 +23,7 @@ export function DeskShell({ children, ...props }: ShellProps) {
   const groups = MENU[role];
 
   return (
-    <div className="min-h-dvh [--shell-left:6.5rem] md:grid md:grid-cols-[var(--shell-left)_1fr] print:block">
+    <div className="min-h-dvh [--shell-left:6.5rem] md:grid md:grid-cols-[var(--shell-left)_minmax(0,1fr)] print:block">
       <aside className="sticky top-0 hidden h-dvh flex-col items-stretch border-r bg-card md:flex print:hidden">
         <Link href="/" aria-label={`${academyName}, home`} className="grid h-20 shrink-0 place-items-center">
           <BrandMark className="h-14" />
@@ -84,7 +84,7 @@ export function DeskShell({ children, ...props }: ShellProps) {
             </span>
           ) : (
             <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-muted px-3 py-1.5 text-sm font-semibold text-muted-foreground">
-              <EyeIcon className="size-4" /> View only
+              <EyeIcon className="size-4" /> <span className="max-sm:sr-only">View only</span>
             </span>
           )}
 

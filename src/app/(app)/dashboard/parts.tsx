@@ -140,7 +140,7 @@ export function OwesMost({ students, className }: { students: Debtor[]; classNam
                 <li key={st.id}>
                   <Link href={`/students/${st.id}`} className="-mx-2 flex min-h-14 items-center justify-between gap-3 rounded-lg px-2 py-2 hover:bg-muted">
                     <span className="min-w-0">
-                      <span className="block truncate text-base font-semibold">{st.full_name}</span>
+                      <span className="line-clamp-2 text-base leading-tight font-semibold">{st.full_name}</span>
                       <span className="block text-sm text-muted-foreground">{plural(st.unpaid_months, "month")} not fully paid</span>
                     </span>
                     <span className="shrink-0 text-base font-semibold text-red-700 tabular-nums">{formatMoney(st.outstanding)}</span>

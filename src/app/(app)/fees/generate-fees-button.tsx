@@ -12,7 +12,7 @@ export function GenerateFeesButton({ month, quiet }: { month: string; quiet?: bo
     <ActionForm action={generateFees} className="contents">
       <input type="hidden" name="month" value={month} />
       <SubmitButton variant={quiet ? "outline" : "default"} pendingText="Creating…">
-        <CalendarPlusIcon /> Create fees for {formatMonth(`${month}-01`)}
+        <CalendarPlusIcon /> <span>Create fees<span className="max-sm:sr-only"> for {formatMonth(`${month}-01`)}</span></span>
       </SubmitButton>
     </ActionForm>
   );

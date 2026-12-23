@@ -34,14 +34,14 @@ export default async function PortalHome() {
       <section className="relative isolate mb-6 overflow-hidden rounded-2xl bg-navy text-white">
         <Image src={groundPhoto} alt="" fill preload sizes="100vw" className="-z-20 object-cover object-[50%_60%]" />
         <div className="absolute inset-0 -z-10 bg-linear-to-r from-navy from-20% via-navy/75 to-navy/15 max-lg:bg-linear-to-b max-lg:from-navy/80 max-lg:to-navy/60" />
-        <div className="grid gap-6 p-5 md:p-8 lg:grid-cols-[1fr_minmax(20rem,26rem)] lg:items-center lg:p-10">
+        <div className="grid gap-6 p-5 md:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,26rem)] lg:items-center lg:p-10">
           <div className="flex items-center gap-4 md:gap-6">
             <StudentPhotoButton own studentId={student.id} name={student.full_name} photo={photo} className="size-24 md:size-36" />
             <div className="min-w-0">
               <p className="text-base text-white/90">{greeting()}</p>
-              <h1 className="text-3xl leading-tight font-bold text-balance md:text-5xl">{student.full_name}</h1>
+              <h1 className={cn("leading-tight font-bold text-balance", student.full_name.length > 22 ? "text-2xl md:text-4xl" : "text-3xl md:text-5xl")}>{student.full_name}</h1>
               <p className="mt-2 text-base text-white/90">
-                {student.training_type} training · {student.student_code}
+                {student.training_type} training · <span className="whitespace-nowrap">{student.student_code}</span>
               </p>
               <p className="text-base text-white/90">Playing since {formatMonth(student.join_date)}</p>
             </div>

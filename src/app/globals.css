@@ -11,6 +11,9 @@
   }
 }
 
+/* Laptop screens that are not very tall. */
+@custom-variant short (@media (max-height: 59rem));
+
 /* Slightly larger small text than Tailwind's default: easier to read on phones. */
 @theme {
   --text-xs: 0.875rem;
@@ -180,6 +183,11 @@
   }
   body {
     @apply bg-background text-foreground;
+    overflow-wrap: break-word;
+  }
+  /* A long name or email must never make its box wider than the screen or the card. */
+  :where(div, ul, ol, dl, form, nav, section, fieldset) {
+    grid-auto-columns: minmax(0, auto);
   }
   button:not(:disabled), [role="button"]:not(:disabled) {
     cursor: pointer;

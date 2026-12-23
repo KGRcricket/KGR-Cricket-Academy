@@ -122,7 +122,7 @@ type DueStudent = Pick<VStudent, "id" | "student_code" | "full_name" | "guardian
 const dueStudentColumns: ColumnDef<DueStudent, unknown>[] = [
   { accessorKey: "student_code", header: "ID" },
   { accessorKey: "full_name", header: "Student", meta: { cardTitle: true }, cell: ({ row }) => <StudentLink id={row.original.id} name={row.original.full_name} /> },
-  { accessorKey: "guardian_name", header: "Parent / guardian" },
+  { accessorKey: "guardian_name", header: "Parent / guardian", meta: { wrap: true } },
   {
     accessorKey: "guardian_phone",
     header: "Phone",
@@ -246,7 +246,7 @@ const paymentColumns: ColumnDef<VPayment, unknown>[] = [
   { accessorKey: "mode", header: "Paid by", cell: ({ getValue }) => PAYMENT_MODE_LABEL[getValue() as string] ?? (getValue() as string) },
   { accessorKey: "reference", header: "Reference", cell: ({ getValue }) => (getValue() as string | null) ?? "—" },
   { accessorKey: "amount", header: "Amount", cell: ({ getValue }) => right(<span className="font-medium">{money(getValue())}</span>) },
-  { accessorKey: "recorded_by_name", header: "Recorded by", cell: ({ getValue }) => (getValue() as string | null) || "—" },
+  { accessorKey: "recorded_by_name", header: "Recorded by", meta: { wrap: true }, cell: ({ getValue }) => (getValue() as string | null) || "—" },
 ];
 
 export function CollectionsTable({ rows, from, to }: { rows: VPayment[]; from: string; to: string }) {
@@ -302,8 +302,8 @@ const discountColumns: ColumnDef<VDiscount, unknown>[] = [
   { accessorKey: "from_month", header: "From", cell: ({ getValue }) => formatMonth(getValue() as string) },
   { accessorKey: "to_month", header: "To", cell: ({ getValue }) => formatMonth(getValue() as string) },
   { accessorKey: "reason", header: "Reason", cell: ({ getValue }) => <span className="block max-w-64 truncate">{getValue() as string}</span> },
-  { accessorKey: "requested_by_name", header: "Requested by", cell: ({ getValue }) => (getValue() as string | null) || "—" },
-  { accessorKey: "decided_by_name", header: "Approved by", cell: ({ getValue }) => (getValue() as string | null) || "—" },
+  { accessorKey: "requested_by_name", header: "Requested by", meta: { wrap: true }, cell: ({ getValue }) => (getValue() as string | null) || "—" },
+  { accessorKey: "decided_by_name", header: "Approved by", meta: { wrap: true }, cell: ({ getValue }) => (getValue() as string | null) || "—" },
   { accessorKey: "status", header: "Status", cell: ({ row }) => <DiscountStatusBadge status={row.original.status} /> },
 ];
 

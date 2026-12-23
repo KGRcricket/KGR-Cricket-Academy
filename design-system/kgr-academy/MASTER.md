@@ -67,6 +67,9 @@ Light theme only.
 ## Layout
 
 - Phone: the role's everyday pages in a bottom bar, the rest under "More". Students is always in the bar.
+- Names, emails and amounts can be long: test with a 45-letter name and an email as the name, at 360, 768, 1280 and 1680 px. Names wrap to two
+  lines; only the academy and account name in a menu may end in "…". Use `minmax(0,1fr)`, not `1fr`, beside text.
+- Cards side by side keep their own height when their content differs a lot; no stretched, empty cards.
 - Light and dark both come from the tokens in `globals.css`; dark follows the device unless changed with `ThemeSwitch`. Use tokens or the
   red / emerald / amber shades already there (they change with the mode), never fixed white or grey. Receipts stay white (`paper`).
 - Inner pages start with a Back button that names where it goes (`BackLink`). On list cards, tapping anywhere opens the item.

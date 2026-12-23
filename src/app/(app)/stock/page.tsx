@@ -111,7 +111,7 @@ export default async function StockPage({ searchParams }: PageProps<"/stock">) {
         </Alert>
       ) : null}
 
-      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 max-sm:[&>:last-child:nth-child(odd)]:col-span-2">
         <StatCard label="Items" value={active.length} icon={<PackageIcon />} />
         <StatCard
           label="Running low"

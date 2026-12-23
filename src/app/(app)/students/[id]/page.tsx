@@ -162,13 +162,13 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
         <StatCard label="Joined" value={formatDate(student.join_date)} />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid items-start gap-6 xl:grid-cols-3">
         <Card className="xl:col-span-1">
           <CardHeader>
             <CardTitle>Details</CardTitle>
           </CardHeader>
           <CardContent>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
               <dt className="text-muted-foreground">Parent / guardian</dt>
               <dd>{student.guardian_name}</dd>
               <dt className="text-muted-foreground">Phone</dt>

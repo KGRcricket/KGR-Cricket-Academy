@@ -50,12 +50,12 @@ export function PortalShell({
     <div className="min-h-dvh">
       <header className="sticky top-0 z-40 bg-[var(--portal-bar)] text-white print:hidden">
         <div className={cn("mx-auto flex max-w-[120rem] items-center gap-4 py-2 md:h-20 md:py-0", side)}>
-          <Link href="/portal" className="flex min-w-0 flex-1 items-center gap-3 lg:flex-none">
+          <Link href="/portal" className="flex min-w-0 flex-1 items-center gap-3 md:max-xl:flex-none xl:flex-initial">
             <BrandMark className="h-12" />
-            <span className="truncate text-base font-bold md:max-lg:hidden">{academyName}</span>
+            <span className="truncate text-base font-bold md:max-xl:hidden">{academyName}</span>
           </Link>
 
-          <nav className="hidden h-full items-stretch gap-1 md:flex lg:mx-auto" aria-label="Student menu">
+          <nav className="mx-auto hidden h-full shrink-0 items-stretch md:flex lg:gap-1" aria-label="Student menu">
             {NAV.map((item) => {
               const active = isActive(pathname, item.href);
               return (
@@ -64,7 +64,7 @@ export function PortalShell({
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-2 border-y-4 border-transparent px-2.5 text-base lg:px-4 font-semibold transition-colors outline-none focus-visible:bg-white/15",
+                    "flex items-center gap-2 border-y-4 border-transparent px-2 text-base font-semibold whitespace-nowrap lg:px-3 2xl:px-4 transition-colors outline-none focus-visible:bg-white/15",
                     active ? "border-b-gold text-white" : "text-white/85 hover:bg-white/10 hover:text-white",
                   )}
                 >
@@ -84,7 +84,7 @@ export function PortalShell({
           >
             <StudentAvatar name={studentName} photo={photo} className="bg-white text-navy ring-2 ring-white" />
           </Link>
-          <ThemeSwitch iconsOnly className="hidden shrink-0 xl:grid" />
+          <ThemeSwitch iconsOnly className="hidden shrink-0 2xl:grid" />
           <form action={signOut} className="hidden shrink-0 md:block">
             <button type="submit" className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-base font-semibold text-white/90 hover:bg-white/10 hover:text-white">
               <LogOutIcon className="size-5" /> Sign out
