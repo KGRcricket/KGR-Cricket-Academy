@@ -103,7 +103,7 @@ export function DataTable<T>({
             const item = listItem(row.original);
             return (
               <li key={row.id} className={rowClassName?.(row.original)}>
-                <Link href={item.href} className="flex min-h-17 items-center gap-3 px-3 py-2.5 outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset active:bg-muted sm:px-4">
+                <Link href={item.href} className="flex min-h-17 items-center gap-2.5 px-3 py-2.5 outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset active:bg-muted sm:px-4">
                   {item.content}
                   <ChevronRightIcon className="-mr-1 size-5 shrink-0 text-muted-foreground" />
                 </Link>

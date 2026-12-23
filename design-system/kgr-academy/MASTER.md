@@ -78,7 +78,7 @@ Light theme only.
 - Every save, update or cancel ends with a toast that names what changed ("Batting Gloves updated."). If the action opens another page, use `FlashMessage`.
 - Loading pages show `LogoLoader` (the logo flipping), not grey boxes.
 - Lists use `DataTable`. Where the list has under 56rem of room (phones, tablets) each row becomes a card; mark its heading column with `meta: { cardTitle: true }`.
-  Lists people open all day (Students, Fees) use `listItem` instead: one short row with the name, ID and what is due. Tapping it opens the full details.
+  Lists people open all day (Students, Fees) use `listItem` instead: one short row with the name, ID, status and what is due. Tapping it opens the full details.
 - On phones the list comes before the download buttons, and `FilterBar` turns filter buttons into small menus.
 - Keep lists to about five columns. Put second-level facts under the main one, or on the detail page. Downloads keep every column.
 - One filled (blue) button per area: the thing people most often came to do.

@@ -32,12 +32,13 @@ export default async function StudentsPage({ searchParams }: PageProps<"/student
   if (typeId) query = query.eq("training_type_id", typeId);
   if (group === "none") query = query.is("session", null);
   else if (group) query = query.in("session", [group, "both"]);
-  const [{ data: students, error }, { data: types }, photos, { count: noSession }] = await Promise.all([
+  const [{ data: students, error }, { data: types }, photos, { data: unset, error: sessionError }] = await Promise.all([
     query,
     supabase.from("training_types").select("id, name").order("name"),
     loadPhotoUrls(),
-    supabase.from("students").select("id", { count: "exact", head: true }).eq("status", "active").is("session", null),
+    supabase.from("students").select("id").eq("status", "active").is("session", null),
   ]);
+  const noSession = unset?.length ?? 0;
 
   const link = (patch: Record<string, string | undefined>) => {
     const params = new URLSearchParams();
@@ -68,6 +69,12 @@ export default async function StudentsPage({ searchParams }: PageProps<"/student
               Show them
             </Link>
           </AlertDescription>
+        </Alert>
+      ) : null}
+
+      {sessionError ? (
+        <Alert variant="destructive" className="mb-4">
+          <AlertDescription>Could not load the morning and evening sessions: {sessionError.message}</AlertDescription>
         </Alert>
       ) : null}
 

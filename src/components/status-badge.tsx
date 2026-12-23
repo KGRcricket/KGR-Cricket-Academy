@@ -36,8 +36,8 @@ export function DiscountStatusBadge({ status }: { status: DiscountStatus }) {
   return <Pill color={color}>{label}</Pill>;
 }
 
-export function StudentStatusBadge({ status }: { status: StudentStatus }) {
-  return status === "active" ? <Pill color="green">Active</Pill> : <Pill color="gray">Inactive</Pill>;
+export function StudentStatusBadge({ status, className }: { status: StudentStatus; className?: string }) {
+  return status === "active" ? <Pill color="green" className={className}>Active</Pill> : <Pill color="gray" className={className}>Inactive</Pill>;
 }
 
 export function LowStockBadge({ low }: { low: boolean }) {

@@ -76,9 +76,8 @@ export function StudentsTable({ students }: { students: Row[] }) {
             <StudentAvatar name={s.full_name} photo={s.photo} />
             <span className="min-w-0 flex-1">
               <span className="line-clamp-2 text-base leading-tight font-semibold wrap-anywhere">{s.full_name}</span>
-              <span className="block text-sm text-muted-foreground">
-                {s.student_code}
-                {s.status === "inactive" ? " · Inactive" : ""}
+              <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-muted-foreground">
+                {s.student_code} <StudentStatusBadge status={s.status} className="px-1.5" />
               </span>
             </span>
             <span className="shrink-0 text-right text-sm">
@@ -87,7 +86,7 @@ export function StudentsTable({ students }: { students: Row[] }) {
               ) : (
                 <span className="text-emerald-700">All paid</span>
               )}
-              <span className="block text-muted-foreground">{sessionLabel(s.session)}</span>
+              <span className="mt-0.5 block text-muted-foreground">{s.session ? sessionLabel(s.session) : "No session"}</span>
             </span>
           </>
         ),
