@@ -30,6 +30,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
+# copied from node_modules by scripts/copy-ocr.mjs
+/public/ocr/
+
 # old local demo database
 /.local-db/
 

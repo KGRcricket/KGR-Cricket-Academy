@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRightIcon, CircleCheckIcon, MapPinIcon, PhoneIcon, ReceiptTextIcon, ShirtIcon } from "lucide-react";
+import { ArrowRightIcon, CircleCheckIcon, ClockIcon, ImageUpIcon, MapPinIcon, PhoneIcon, ReceiptTextIcon, ShirtIcon } from "lucide-react";
 import { AttendanceTotal } from "@/components/attendance-view";
 import { StudentPhotoButton } from "@/components/photo-editor";
 import { buttonVariants } from "@/components/ui/button";
@@ -17,10 +17,12 @@ import { LinkRow, Panel } from "./ui";
 export const metadata: Metadata = { title: "Home" };
 
 export default async function PortalHome() {
-  const { student, photo, fees, payments, kit, attendance } = await getPortalData();
+  const { student, photo, fees, payments, kit, attendance, proofs } = await getPortalData();
   if (!student) notFound();
 
   const due = fees.filter((f) => f.outstanding > 0).sort((a, b) => a.fee_month.localeCompare(b.fee_month));
+  const checking = new Set(proofs.filter((p) => p.status === "waiting").map((p) => p.fee_record_id));
+  const toSend = due.find((f) => !checking.has(f.id)); // oldest month first
   const nextDue = due[0];
   const month = currentMonthKey();
   const thisMonth = attendance.find((a) => a.month.startsWith(month));
@@ -63,7 +65,17 @@ export default async function PortalHome() {
                 <p className="mt-1 text-base text-muted-foreground">Nothing is due right now. Thank you.</p>
               </>
             )}
-            <Link href="/portal/fees" className={cn(buttonVariants(), "mt-4 w-full")}>
+            {checking.size > 0 ? (
+              <p className="mt-3 flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-base font-semibold text-amber-900">
+                <ClockIcon className="size-5 shrink-0" /> The academy is checking your payment
+              </p>
+            ) : null}
+            {toSend ? (
+              <Link href={`/portal/fees/${toSend.id}`} className={cn(buttonVariants(), "mt-4 w-full")}>
+                <ImageUpIcon /> I paid: send screenshot
+              </Link>
+            ) : null}
+            <Link href="/portal/fees" className={cn(buttonVariants({ variant: toSend ? "outline" : "default" }), toSend ? "mt-2 w-full" : "mt-4 w-full")}>
               See my fees <ArrowRightIcon />
             </Link>
           </div>

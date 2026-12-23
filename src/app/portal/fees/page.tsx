@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BadgePercentIcon, IndianRupeeIcon } from "lucide-react";
+import { BadgePercentIcon, ClockIcon, ImageUpIcon, IndianRupeeIcon } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import { formatDate, formatMoney, formatMonth } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { getPortalData } from "../data";
@@ -16,7 +17,7 @@ const FILTERS = [
 ] as const;
 
 export default async function PortalFees({ searchParams }: PageProps<"/portal/fees">) {
-  const { student, fees, discounts } = await getPortalData();
+  const { student, fees, discounts, proofs } = await getPortalData();
   if (!student) notFound();
   const sp = await searchParams;
   const show = FILTERS.some((f) => f.key === sp.show) ? (sp.show as string) : "all";
@@ -69,8 +70,10 @@ export default async function PortalFees({ searchParams }: PageProps<"/portal/fe
         </Panel>
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
-          {list.map((f) => (
-            <article key={f.id} className="rounded-2xl border bg-card p-4 md:p-5">
+          {list.map((f) => {
+            const proof = proofs.find((p) => p.fee_record_id === f.id); // the newest
+            return (
+            <article key={f.id} className="flex flex-col rounded-2xl border bg-card p-4 md:p-5">
               <div className="mb-3 flex items-center justify-between gap-2">
                 <h2 className="text-lg font-semibold">{formatMonth(f.fee_month)}</h2>
                 <StatusPill status={f.status} />
@@ -91,10 +94,36 @@ export default async function PortalFees({ searchParams }: PageProps<"/portal/fe
               </dl>
               <ProgressBar className="mt-3" value={f.amount_paid} max={f.payable} />
               {f.outstanding > 0 && f.due_date ? (
-                <p className="mt-2 text-xs text-muted-foreground">Please pay by {formatDate(f.due_date)}</p>
+                <p className="mt-2 text-sm text-muted-foreground">Please pay by {formatDate(f.due_date)}</p>
+              ) : null}
+              {proof?.status === "waiting" ? (
+                <Link
+                  href={`/portal/fees/${f.id}`}
+                  className="mt-4 flex min-h-11 items-center gap-3 rounded-xl bg-amber-50 px-3 py-2 text-base text-amber-900 outline-none hover:bg-amber-100 focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  <ClockIcon className="size-5 shrink-0" />
+                  <span>
+                    <span className="block font-semibold">The academy is checking your payment</span>
+                    <span className="block text-sm">
+                      {formatMoney(proof.amount)} · see your screenshot
+                    </span>
+                  </span>
+                </Link>
+              ) : f.outstanding > 0 ? (
+                <div className="mt-auto pt-4">
+                  {proof?.status === "rejected" ? (
+                    <p className="mb-3 text-base text-red-700">
+                      <strong>Screenshot not accepted.</strong> {proof.reject_reason}
+                    </p>
+                  ) : null}
+                  <Link href={`/portal/fees/${f.id}`} className={cn(buttonVariants(), "w-full")}>
+                    <ImageUpIcon /> {proof?.status === "rejected" ? "Send another screenshot" : "I paid: send screenshot"}
+                  </Link>
+                </div>
               ) : null}
             </article>
-          ))}
+            );
+          })}
         </div>
       )}
 

@@ -12,6 +12,7 @@ import { GetStarted } from "./dashboard/get-started";
 import { n } from "./dashboard/parts";
 import { StaffHome } from "./dashboard/staff-home";
 import { ViewerHome } from "./dashboard/viewer-home";
+import { ScreenshotsWaiting } from "./fees/screenshots/waiting-link";
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -27,7 +28,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const today = todayISO();
 
   const supabase = await createClient();
-  const [summaryRes, topRes, lowRes, todayRes, attendance] = await Promise.all([
+  const [summaryRes, topRes, lowRes, todayRes, attendance, { data: screenshots }] = await Promise.all([
     supabase.rpc("dashboard_summary", { p_month: toMonthStart(month)! }),
     supabase
       .from("v_students")
@@ -38,15 +39,20 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
     supabase.from("v_stock_items").select("id, name, balance").eq("is_low_stock", true).eq("active", true).order("balance").limit(5),
     supabase.from("v_payments").select("*").eq("paid_on", today).eq("voided", false).order("created_at", { ascending: false }),
     loadDayCounts(today),
+    supabase.from("v_payment_proofs").select("id").eq("status", "waiting").limit(99),
   ]);
 
-  const notice =
-    sp.denied === "1" ? (
-      <Alert variant="destructive" className="mb-4">
-        <AlertTriangleIcon />
-        <AlertDescription>You don&apos;t have permission to open that page.</AlertDescription>
-      </Alert>
-    ) : null;
+  const notice = (
+    <>
+      {sp.denied === "1" ? (
+        <Alert variant="destructive" className="mb-4">
+          <AlertTriangleIcon />
+          <AlertDescription>You don&apos;t have permission to open that page.</AlertDescription>
+        </Alert>
+      ) : null}
+      <ScreenshotsWaiting count={screenshots?.length ?? 0} />
+    </>
+  );
 
   const error = summaryRes.error ?? topRes.error ?? lowRes.error ?? todayRes.error;
   if (error || !summaryRes.data) {

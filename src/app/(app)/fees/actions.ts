@@ -1,12 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { assertRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { failure, formToObject, friendlyDbError, fromZod, success, type ActionState } from "@/lib/actions";
 import type { AppRole } from "@/lib/database.types";
 import { formatMoney, formatMonth } from "@/lib/format";
-import { feeRecordSchema, generateSchema, paymentSchema, voidSchema, type PaymentActionState } from "./schema";
+import { proofSchema } from "@/lib/payment-proof";
+import { feeRecordSchema, generateSchema, paymentSchema, rejectProofSchema, voidSchema, type PaymentActionState } from "./schema";
 
 /** Fee changes show up on fees, student profiles, the dashboard and reports. */
 function revalidateMoneyPages() {
@@ -114,4 +116,40 @@ export async function voidFeeRecord(_prev: ActionState, formData: FormData): Pro
 
   revalidateMoneyPages();
   return success("Fee cancelled.");
+}
+
+/** Staff found the money in the academy's account: record the payment and make the receipt. */
+export async function acceptProof(_prev: ActionState, formData: FormData): Promise<PaymentActionState> {
+  const denied = await guard("staff");
+  if (denied) return denied;
+  const parsed = proofSchema.extend({ id: z.uuid({ error: "Unknown screenshot" }) }).safeParse(formToObject(formData));
+  if (!parsed.success) return fromZod(parsed.error);
+
+  const d = parsed.data;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("accept_payment_proof", {
+    p_id: d.id,
+    p_amount: d.amount,
+    p_mode: d.mode,
+    p_paid_on: d.paid_on,
+    p_reference: d.reference,
+  });
+  if (error) return failure(friendlyDbError(error));
+  if (!data) return failure("Payment was not saved. Please try again.");
+
+  revalidateMoneyPages();
+  return { ...success(`${formatMoney(data.amount)} received. Receipt ${data.receipt_no}.`), paymentId: data.id, receiptNo: data.receipt_no };
+}
+
+export async function rejectProof(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const denied = await guard("staff");
+  if (denied) return denied;
+  const parsed = rejectProofSchema.safeParse(formToObject(formData));
+  if (!parsed.success) return fromZod(parsed.error);
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("reject_payment_proof", { p_id: parsed.data.id, p_reason: parsed.data.reason });
+  if (error) return failure(friendlyDbError(error));
+  revalidateMoneyPages();
+  return success("Screenshot not accepted. The student can see your reason.");
 }

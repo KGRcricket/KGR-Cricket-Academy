@@ -174,7 +174,36 @@ export type StudentPhotoRow = { student_id: string; /** Base64 JPEG. */ image: s
 
 export type AttendanceRow = { student_id: string; day: DateStr; status: "present" | "absent"; updated_at: Timestamp };
 
+export type PaymentProofRow = {
+  id: string;
+  fee_record_id: string;
+  amount: number;
+  mode: PaymentMode;
+  paid_on: DateStr;
+  /** UTR, UPI or transaction ID. */
+  reference: string;
+  /** JPEG as "\\x…" hex. Ask for it only when showing the picture. */
+  image: string;
+  status: "waiting" | "accepted" | "rejected";
+  reject_reason: string | null;
+  payment_id: string | null;
+  created_by: string | null;
+  created_at: Timestamp;
+  decided_by: string | null;
+  decided_at: Timestamp | null;
+};
+
 // ----- Views -----
+export type VPaymentProof = Omit<PaymentProofRow, "image" | "created_by" | "decided_by"> & {
+  fee_month: DateStr;
+  outstanding: number;
+  student_id: string;
+  student_code: string;
+  student_name: string;
+  /** Other receipts with the same payment number. */
+  also_used_on: string | null;
+};
+
 export type VAttendanceMonth = {
   student_id: string;
   /** First day of the month. */
@@ -273,6 +302,7 @@ export type Database = {
       stock_transactions: Table<StockTransactionRow, "item_id" | "txn_type" | "qty_change">;
       student_photos: Table<StudentPhotoRow, "student_id" | "image">;
       attendance: Table<AttendanceRow, "student_id" | "day" | "status">;
+      payment_proofs: Table<PaymentProofRow, "fee_record_id" | "amount" | "paid_on" | "reference" | "image">;
       audit_log: Table<AuditLogRow, "table_name" | "action", "id">;
     };
     Views: {
@@ -280,6 +310,7 @@ export type Database = {
       v_attendance_months: View<VAttendanceMonth>;
       v_fee_records: View<VFeeRecord>;
       v_payments: View<VPayment>;
+      v_payment_proofs: View<VPaymentProof>;
       v_discounts: View<VDiscount>;
       v_stock_items: View<VStockItem>;
       v_stock_transactions: View<VStockTransaction>;
@@ -312,6 +343,16 @@ export type Database = {
         };
         Returns: PaymentRow;
       };
+      submit_payment_proof: {
+        Args: { p_fee_id: string; p_amount: number; p_mode: PaymentMode; p_paid_on: DateStr; p_reference: string; p_image: string };
+        Returns: string;
+      };
+      withdraw_payment_proof: { Args: { p_id: string }; Returns: undefined };
+      accept_payment_proof: {
+        Args: { p_id: string; p_amount: number; p_mode: PaymentMode; p_paid_on: DateStr; p_reference: string };
+        Returns: PaymentRow;
+      };
+      reject_payment_proof: { Args: { p_id: string; p_reason: string }; Returns: undefined };
       void_payment: { Args: { p_payment_id: string; p_reason: string }; Returns: undefined };
       request_discount: {
         Args: {

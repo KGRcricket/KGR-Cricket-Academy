@@ -14,8 +14,8 @@ export type ShellProps = {
   academyName: string;
   userName: string;
   role: Exclude<AppRole, "student">;
-  /** Discount requests waiting for a decision. */
-  pendingCount: number;
+  /** Things waiting for someone, by menu address: discount requests, payment screenshots. */
+  waiting: Record<string, number>;
   signOut: () => Promise<void>;
   children: React.ReactNode;
 };
@@ -34,7 +34,7 @@ export function CountBadge({ count, label, className }: { count: number; label: 
 const rowClass = "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-base font-medium transition-colors";
 
 /** The full menu on a phone, opened from "More". */
-function PhoneMenu({ groups, userName, role, pendingCount, signOut, close }: { groups: MenuGroup[]; close: () => void } & Omit<ShellProps, "children" | "academyName">) {
+function PhoneMenu({ groups, userName, role, waiting, signOut, close }: { groups: MenuGroup[]; close: () => void } & Omit<ShellProps, "children" | "academyName">) {
   const pathname = usePathname();
   return (
     <>
@@ -54,7 +54,7 @@ function PhoneMenu({ groups, userName, role, pendingCount, signOut, close }: { g
                 >
                   <item.icon className="size-5" />
                   {item.label}
-                  {item.href === "/discounts" ? <CountBadge count={pendingCount} label="waiting" className="ml-auto" /> : null}
+                  <CountBadge count={waiting[item.href] ?? 0} label="waiting" className="ml-auto" />
                 </Link>
               );
             })}
@@ -90,6 +90,11 @@ export function tabClass(active: boolean) {
 export function PhoneBar({ tabs, groups, middle, ...rest }: { tabs: MenuItem[]; groups: MenuGroup[]; middle?: React.ReactNode } & Omit<ShellProps, "children" | "academyName">) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  // What waits on a page that is only under "More". Only an admin can decide a discount.
+  const hidden = Object.entries(rest.waiting).reduce(
+    (sum, [href, count]) => (tabs.some((t) => t.href === href) || (href === "/discounts" && rest.role !== "admin") ? sum : sum + count),
+    0,
+  );
   const moreActive = !tabs.some((t) => isActive(pathname, t.href));
   const tab = (item: MenuItem) => {
     const active = isActive(pathname, item.href);
@@ -97,7 +102,7 @@ export function PhoneBar({ tabs, groups, middle, ...rest }: { tabs: MenuItem[]; 
       <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={tabClass(active)}>
         <item.icon className="size-6" />
         {item.label}
-        {item.href === "/discounts" ? <CountBadge count={rest.pendingCount} label="waiting" className="absolute top-1 left-[calc(50%+0.4rem)]" /> : null}
+        <CountBadge count={rest.waiting[item.href] ?? 0} label="waiting" className="absolute top-1 left-[calc(50%+0.4rem)]" />
       </Link>
     );
   };
@@ -120,6 +125,7 @@ export function PhoneBar({ tabs, groups, middle, ...rest }: { tabs: MenuItem[]; 
         <SheetTrigger render={<button type="button" className={tabClass(moreActive)} />}>
           <MenuIcon className="size-6" />
           More
+          <CountBadge count={hidden} label="waiting" className="absolute top-1 left-[calc(50%+0.4rem)]" />
         </SheetTrigger>
         <SheetContent side="right" className="flex flex-col gap-4 p-4">
           <SheetTitle className="flex min-h-10 items-center text-lg font-bold">Menu</SheetTitle>

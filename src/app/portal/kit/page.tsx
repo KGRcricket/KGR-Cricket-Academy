@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ShirtIcon } from "lucide-react";
+import { BackLink } from "@/components/back-link";
 import { formatDate, formatMoney, STOCK_TXN_LABEL } from "@/lib/format";
 import { getPortalData } from "../data";
 import { EmptyState, Panel, PortalTitle } from "../ui";
@@ -14,6 +15,7 @@ export default async function PortalKit() {
 
   return (
     <>
+      <BackLink href="/portal" phoneOnly>Home</BackLink>
       <PortalTitle title="Kit & items" subtitle={kit.length ? `Items given or sold to you · ${formatMoney(spent)} bought` : undefined} />
 
       {kit.length === 0 ? (

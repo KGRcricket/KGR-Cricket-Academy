@@ -5,6 +5,7 @@ export const TABLES: Record<string, string> = {
   attendance: "Attendance",
   fee_records: "Fee",
   payments: "Payment",
+  payment_proofs: "Payment screenshot",
   discounts: "Discount",
   stock_items: "Stock item",
   stock_transactions: "Stock entry",

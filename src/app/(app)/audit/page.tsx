@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BackLink } from "@/components/back-link";
 import { PageHeader } from "@/components/page-header";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -96,6 +97,7 @@ export default async function AuditPage({ searchParams }: PageProps<"/audit">) {
 
   return (
     <>
+      <BackLink href="/" phoneOnly>Home</BackLink>
       <PageHeader
         title="Activity log"
         description={`Who changed what, and when. Shows the latest ${LIMIT} changes${filtered ? " matching the filters" : ""}. Press a change to see before and after.`}

@@ -16,7 +16,7 @@ import { CountBadge, PhoneBar, type ShellProps } from "./parts";
  * Staff also get "Take payment" on every page; view-only logins see a "View only" label instead.
  */
 export function DeskShell({ children, ...props }: ShellProps) {
-  const { academyName, userName, role, pendingCount, signOut } = props;
+  const { academyName, userName, role, waiting, signOut } = props;
   const pathname = usePathname();
   const isStaff = role === "staff";
   const groups = MENU[role];
@@ -42,7 +42,7 @@ export function DeskShell({ children, ...props }: ShellProps) {
               >
                 <item.icon className="size-6" />
                 {item.label}
-                {item.href === "/discounts" ? <CountBadge count={pendingCount} label="waiting" className="absolute top-1 right-2" /> : null}
+                <CountBadge count={waiting[item.href] ?? 0} label="waiting" className="absolute top-1 right-2" />
               </Link>
             );
           })}

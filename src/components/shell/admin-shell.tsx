@@ -14,7 +14,7 @@ const row =
 
 /** Admin: the whole academy in one dark side menu, grouped by what is being managed. */
 export function AdminShell({ children, ...props }: ShellProps) {
-  const { academyName, userName, pendingCount, signOut } = props;
+  const { academyName, userName, waiting, signOut } = props;
   const pathname = usePathname();
 
   return (
@@ -53,7 +53,7 @@ export function AdminShell({ children, ...props }: ShellProps) {
                   >
                     <item.icon className="size-5" />
                     {item.label}
-                    {item.href === "/discounts" ? <CountBadge count={pendingCount} label="waiting for approval" className="ml-auto" /> : null}
+                    <CountBadge count={waiting[item.href] ?? 0} label="waiting for approval" className="ml-auto" />
                   </Link>
                 );
               })}

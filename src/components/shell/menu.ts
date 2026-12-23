@@ -40,9 +40,9 @@ export const MENU: Record<Exclude<AppRole, "student">, MenuGroup[]> = {
 
 /** Phone bottom bar. "More" is added after these; staff also get a payment button in the middle. */
 export const TABS: Record<Exclude<AppRole, "student">, MenuItem[]> = {
-  admin: [home, attendance, fees, discounts],
-  staff: [home, attendance, students],
-  viewer: [home, attendance, fees, students],
+  admin: [home, students, attendance, fees],
+  staff: [home, students, attendance],
+  viewer: [home, students, attendance, fees],
 };
 
 export function isActive(pathname: string, href: string) {

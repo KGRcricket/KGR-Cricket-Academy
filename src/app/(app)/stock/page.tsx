@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AlertTriangleIcon, BoxesIcon, HistoryIcon, IndianRupeeIcon, PackageIcon } from "lucide-react";
+import { BackLink } from "@/components/back-link";
 import { PageHeader } from "@/components/page-header";
 import { StatCard } from "@/components/stat-card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -70,6 +71,7 @@ export default async function StockPage({ searchParams }: PageProps<"/stock">) {
 
   return (
     <>
+      <BackLink href="/" phoneOnly>Home</BackLink>
       <PageHeader
         title="Stock"
         description="Balls, bats and kit: how many you have and what to buy."

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MessageCircleIcon, PencilIcon, PhoneIcon } from "lucide-react";
 import { AttendanceCalendar, AttendanceMonths, AttendanceTotal } from "@/components/attendance-view";
+import { BackLink } from "@/components/back-link";
 import { PageHeader } from "@/components/page-header";
 import { StudentPhotoButton } from "@/components/photo-editor";
 import { StatCard } from "@/components/stat-card";
@@ -102,6 +103,7 @@ export default async function StudentPage({ params, searchParams }: PageProps<"/
         </Alert>
       ) : null}
 
+      <BackLink href="/students">Students</BackLink>
       <PageHeader
         title={student.full_name}
         media={

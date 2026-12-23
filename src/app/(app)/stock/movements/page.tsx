@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Form from "next/form";
-import Link from "next/link";
-import { ArrowDownIcon, ArrowLeftIcon, ArrowUpIcon, IndianRupeeIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, IndianRupeeIcon } from "lucide-react";
+import { BackLink } from "@/components/back-link";
 import { PageHeader } from "@/components/page-header";
 import { StatCard } from "@/components/stat-card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
@@ -69,9 +69,7 @@ export default async function StockMovementsPage({ searchParams }: PageProps<"/s
 
   return (
     <>
-      <Link href="/stock" className={buttonVariants({ variant: "ghost", size: "sm", className: "mb-2 -ml-2" })}>
-        <ArrowLeftIcon /> Stock
-      </Link>
+      <BackLink href="/stock">Stock</BackLink>
       <PageHeader
         title="Stock history"
         description="Everything received, given, sold or used."

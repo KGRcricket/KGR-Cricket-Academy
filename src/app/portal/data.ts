@@ -14,7 +14,7 @@ export const getPortalData = cache(async () => {
   const { studentId } = session;
   const supabase = await createClient();
 
-  const [{ data: student }, { data: fees }, { data: payments }, { data: discounts }, { data: kit }, { data: settings }, photos, { data: attendance }] =
+  const [{ data: student }, { data: fees }, { data: payments }, { data: discounts }, { data: kit }, { data: settings }, photos, { data: attendance }, { data: proofs }] =
     await Promise.all([
       supabase.from("v_students").select("*").eq("id", studentId).maybeSingle(),
       supabase.from("v_fee_records").select("*").eq("student_id", studentId).neq("status", "void").order("fee_month", { ascending: false }),
@@ -24,6 +24,7 @@ export const getPortalData = cache(async () => {
       supabase.from("academy_settings").select("academy_name").maybeSingle(),
       loadPhotoUrls(studentId),
       supabase.from("v_attendance_months").select("*").eq("student_id", studentId).order("month", { ascending: false }),
+      supabase.from("v_payment_proofs").select("*").eq("student_id", studentId).order("created_at", { ascending: false }),
     ]);
 
   return {
@@ -36,6 +37,8 @@ export const getPortalData = cache(async () => {
     kit: kit ?? [],
     /** One row per month, newest first. */
     attendance: attendance ?? [],
+    /** Payment screenshots sent, newest first. */
+    proofs: proofs ?? [],
     academyName: settings?.academy_name ?? BRAND_NAME,
   };
 });

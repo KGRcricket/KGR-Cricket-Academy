@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { BackLink } from "@/components/back-link";
 import { PageHeader } from "@/components/page-header";
 import { requireRole } from "@/lib/auth";
 import { todayISO } from "@/lib/format";
@@ -21,6 +22,7 @@ export default async function EditStudentPage({ params }: PageProps<"/students/[
 
   return (
     <>
+      <BackLink href={`/students/${student.id}`}>{student.full_name}</BackLink>
       <PageHeader
         title={`Edit ${student.full_name}`}
         description={`${student.student_code} · Changing the training type or custom fee affects future months only.`}

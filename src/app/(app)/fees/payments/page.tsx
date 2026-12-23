@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeftIcon } from "lucide-react";
+import { BackLink } from "@/components/back-link";
 import { PageHeader } from "@/components/page-header";
 import { StatCard } from "@/components/stat-card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -11,7 +11,6 @@ import { requireRole } from "@/lib/auth";
 import type { PaymentMode } from "@/lib/database.types";
 import { currentMonthKey, formatDate, formatMoney, PAYMENT_MODE_LABEL, todayISO } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
-import { cn } from "@/lib/utils";
 import { PAYMENT_MODES } from "../schema";
 import { PaymentsTable } from "./payments-table";
 
@@ -59,9 +58,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/fees/pa
 
   return (
     <>
-      <Link href="/fees" className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "mb-2 -ml-2")}>
-        <ArrowLeftIcon /> Fees
-      </Link>
+      <BackLink href="/fees">Fees</BackLink>
       <PageHeader title="Receipts" description={`Payments received from ${formatDate(from)} to ${formatDate(to)}.`} />
 
       <form action="/fees/payments" className="mb-4 flex flex-wrap items-end gap-3">

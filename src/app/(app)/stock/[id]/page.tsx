@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangleIcon, ArrowLeftIcon } from "lucide-react";
+import { AlertTriangleIcon } from "lucide-react";
+import { BackLink } from "@/components/back-link";
 import { PageHeader } from "@/components/page-header";
 import { LowStockBadge } from "@/components/status-badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { hasRole, requireRole } from "@/lib/auth";
 import { formatDate, formatMoney, todayISO } from "@/lib/format";
@@ -42,9 +41,7 @@ export default async function StockItemPage({ params }: PageProps<"/stock/[id]">
 
   return (
     <>
-      <Link href="/stock" className={buttonVariants({ variant: "ghost", size: "sm", className: "mb-2 -ml-2" })}>
-        <ArrowLeftIcon /> Stock
-      </Link>
+      <BackLink href="/stock">Stock</BackLink>
       <PageHeader
         title={item.name}
         description={`${item.sku} · ${item.category}${item.active ? "" : " · Inactive"}`}

@@ -8,5 +8,5 @@ export default async function PortalReceiptPage({ params }: PageProps<"/portal/r
   await requireStudent();
   const { paymentId } = await params;
   // RLS returns nothing for another student's payment, so that shows "Not found".
-  return <ReceiptView paymentId={paymentId} backHref={() => "/portal/payments"} backLabel="Back to receipts" />;
+  return <ReceiptView paymentId={paymentId} backHref={() => "/portal/payments"} backLabel="Receipts" />;
 }

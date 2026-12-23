@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { InfoIcon } from "lucide-react";
+import { BackLink } from "@/components/back-link";
 import { PageHeader } from "@/components/page-header";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,6 +27,7 @@ export default async function SettingsPage() {
 
   return (
     <>
+      <BackLink href="/" phoneOnly>Home</BackLink>
       <PageHeader title="Settings" description="Academy details, training fees and who can sign in. Only admins see this page." />
 
       {loadError ? (

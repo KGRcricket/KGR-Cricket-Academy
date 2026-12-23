@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ReceiptTextIcon } from "lucide-react";
+import { ImageIcon, ReceiptTextIcon } from "lucide-react";
 import { MonthPicker } from "@/components/month-picker";
 import { PageHeader } from "@/components/page-header";
 import { StatCard } from "@/components/stat-card";
@@ -37,13 +37,15 @@ export default async function FeesPage({ searchParams }: PageProps<"/fees">) {
   const status: FilterKey = FILTERS.some((f) => f.key === sp.status) ? (sp.status as FilterKey) : "all";
 
   const supabase = await createClient();
-  const [{ data: fees, error }, { data: settings }, { data: students }] = await Promise.all([
+  const [{ data: fees, error }, { data: settings }, { data: students }, { data: waiting }] = await Promise.all([
     supabase.from("v_fee_records").select("*").eq("fee_month", monthStart).order("student_name"),
     supabase.from("academy_settings").select("academy_name").maybeSingle(),
     canStaff
       ? supabase.from("students").select("id, student_code, full_name, status").order("full_name")
       : Promise.resolve({ data: [] as { id: string; student_code: string; full_name: string; status: string }[] }),
+    supabase.from("v_payment_proofs").select("id").eq("status", "waiting").limit(99),
   ]);
+  const toCheck = waiting?.length ?? 0;
 
   const all = fees ?? [];
   const live = all.filter((f) => f.status !== "void");
@@ -79,6 +81,9 @@ export default async function FeesPage({ searchParams }: PageProps<"/fees">) {
             </Link>
             {canStaff ? (
               <>
+                <Link href="/fees/screenshots" className={buttonVariants({ variant: toCheck ? "default" : "outline" })}>
+                  <ImageIcon /> Payment screenshots{toCheck ? ` (${toCheck})` : ""}
+                </Link>
                 <AddFeeRecordDialog students={studentOptions} defaultMonth={month} />
                 <GenerateFeesButton month={month} quiet={all.length > 0} />
               </>

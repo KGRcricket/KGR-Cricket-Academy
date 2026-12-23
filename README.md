@@ -113,11 +113,20 @@ Do a test restore every few months.
 | Settings, users, audit log | ✅ | | |
 | Add, change or remove a student's photo | ✅ | ✅ | |
 | Mark attendance (present / absent), today or earlier | ✅ | ✅ | |
+| Check payment screenshots and make the receipt | ✅ | ✅ | |
 
 Everyone above can see attendance and download the monthly register; students and parents see only their own, at `/portal/attendance`.
 
 Students and parents can change their own photo too. Photos are private: they are kept in the database (`student_photos`), shown only to
 the academy's users and that student, and included in the nightly backup.
+
+### Payment screenshots
+
+A student who paid by UPI or bank opens **My fees → I paid: send screenshot**. The app reads the UTR / transaction ID, date and amount from the
+picture on the student's own device (Tesseract; files copied to `public/ocr` by `scripts/copy-ocr.mjs`), and the student corrects anything wrong.
+The fee stays due until admin or staff open **Fees → Payment screenshots**, find the money in the academy's account and accept it; that makes the
+receipt with the number on it. Staff are warned if the number is already on another receipt. Pictures are kept in the database
+(`payment_proofs`, at most 300 KB each) and shown only to admin, staff and that student, not to view-only logins.
 
 Each role has its own menu and home page. Admins get totals, approvals and today's money. Staff get "find a student and take
 payment". Read-only users get reports. Students and parents get their own pages at `/portal`. The menus are in

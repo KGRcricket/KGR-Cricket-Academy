@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ChevronRightIcon } from "lucide-react";
 import { DataTable, type ColumnDef } from "@/components/data-table";
 import { ExportButtons } from "@/components/export-buttons";
 import { StudentStatusBadge } from "@/components/status-badge";
@@ -23,6 +24,7 @@ const columns: ColumnDef<Row, unknown>[] = [
           {row.original.full_name}
           <span className="block text-sm font-normal text-muted-foreground">{row.original.student_code}</span>
         </span>
+        <ChevronRightIcon className="ml-auto size-5 shrink-0 text-muted-foreground @4xl/list:hidden" />
       </Link>
     ),
   },
@@ -58,6 +60,7 @@ export function StudentsTable({ students }: { students: Row[] }) {
     <DataTable
       columns={columns}
       data={students}
+      openByCard
       searchPlaceholder="Search by name, ID or phone"
       emptyMessage="No students found."
       toolbar={

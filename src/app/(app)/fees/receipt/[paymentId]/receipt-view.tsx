@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeftIcon } from "lucide-react";
+import { ImageIcon } from "lucide-react";
+import { BackLink } from "@/components/back-link";
 import { BrandMark } from "@/components/brand-mark";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
@@ -28,7 +28,7 @@ export async function ReceiptView({ paymentId, backHref, backLabel }: { paymentI
   }
   if (!payment) notFound();
 
-  const [{ data: fee }, { data: settings }, { data: paidSoFar }] = await Promise.all([
+  const [{ data: fee }, { data: settings }, { data: paidSoFar }, { data: proof }] = await Promise.all([
     supabase
       .from("v_fee_records")
       .select("payable, guardian_name, training_type, status")
@@ -42,6 +42,8 @@ export async function ReceiptView({ paymentId, backHref, backLabel }: { paymentI
       .eq("fee_record_id", payment.fee_record_id)
       .eq("voided", false)
       .lte("created_at", payment.created_at),
+    // The screenshot this payment came from, for those allowed to see it.
+    supabase.from("v_payment_proofs").select("id").eq("payment_id", payment.id).maybeSingle(),
   ]);
 
   const academyName = settings?.academy_name ?? BRAND_NAME;
@@ -53,10 +55,17 @@ export async function ReceiptView({ paymentId, backHref, backLabel }: { paymentI
     <div className="mx-auto max-w-2xl">
       <PrintOnlyReceipt />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 print:hidden">
-        <Link href={backHref ? backHref(payment.fee_record_id) : "/"} className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-2")}>
-          <ArrowLeftIcon /> {backLabel}
-        </Link>
-        <PrintButton />
+        <BackLink href={backHref ? backHref(payment.fee_record_id) : "/"} className="mb-0">
+          {backLabel}
+        </BackLink>
+        <span className="flex flex-wrap gap-2">
+          {proof ? (
+            <a href={`/payment-screenshot/${proof.id}`} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline" })}>
+              <ImageIcon /> Screenshot
+            </a>
+          ) : null}
+          <PrintButton />
+        </span>
       </div>
 
       <article className="relative overflow-hidden rounded-xl border bg-white p-6 text-zinc-900 shadow-sm sm:p-8 print:rounded-none print:border-0 print:p-0 print:shadow-none">
@@ -127,7 +136,7 @@ export async function ReceiptView({ paymentId, backHref, backLabel }: { paymentI
             <dd>{PAYMENT_MODE_LABEL[payment.mode] ?? payment.mode}</dd>
           </div>
           <div className="text-right">
-            <dt className="text-zinc-500">Reference</dt>
+            <dt className="text-zinc-500">{payment.mode === "cash" ? "Reference" : "UTR / transaction ID"}</dt>
             <dd className="break-all">{payment.reference ?? "—"}</dd>
           </div>
           <div>

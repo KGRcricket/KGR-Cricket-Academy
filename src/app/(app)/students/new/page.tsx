@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BackLink } from "@/components/back-link";
 import { PageHeader } from "@/components/page-header";
 import { requireRole } from "@/lib/auth";
 import { todayISO } from "@/lib/format";
@@ -14,6 +15,7 @@ export default async function NewStudentPage() {
   const { data: types } = await supabase.from("training_types").select("*").order("name");
   return (
     <>
+      <BackLink href="/students">Students</BackLink>
       <PageHeader title="Add student" description="Fields marked * must be filled in. The student ID is given automatically." />
       <StudentForm action={createStudent} trainingTypes={types ?? []} today={todayISO()} />
     </>

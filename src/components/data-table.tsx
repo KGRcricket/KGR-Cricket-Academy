@@ -42,6 +42,7 @@ export function DataTable<T>({
   pageSize = 25,
   toolbar,
   rowClassName,
+  openByCard = false,
 }: {
   columns: ColumnDef<T, unknown>[];
   data: T[];
@@ -50,6 +51,8 @@ export function DataTable<T>({
   pageSize?: number;
   toolbar?: React.ReactNode;
   rowClassName?: (row: T) => string | undefined;
+  /** On a card, tapping anywhere opens the link in the card's heading. Other links and buttons keep working. */
+  openByCard?: boolean;
 }) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
@@ -118,13 +121,17 @@ export function DataTable<T>({
           <TableBody className="@max-4xl/list:grid @max-4xl/list:gap-3 @2xl/list:@max-4xl/list:grid-cols-2">
             {rows.length ? (
               rows.map((row) => (
-                <TableRow key={row.id} className={cn("@max-4xl/list:flex @max-4xl/list:flex-col @max-4xl/list:rounded-xl @max-4xl/list:border! @max-4xl/list:bg-card @max-4xl/list:p-4", rowClassName?.(row.original))}>
+                <TableRow key={row.id} className={cn("@max-4xl/list:flex @max-4xl/list:flex-col @max-4xl/list:rounded-xl @max-4xl/list:border! @max-4xl/list:bg-card @max-4xl/list:p-4", openByCard && "@max-4xl/list:relative @max-4xl/list:active:bg-muted", rowClassName?.(row.original))}>
                   {row.getVisibleCells().map((cell) => (
                     <TableCell
                       key={cell.id}
                       data-label={typeof cell.column.columnDef.header === "string" ? cell.column.columnDef.header : ""}
                       className={cn(
                         "px-3 py-3 @max-4xl/list:px-0 @max-4xl/list:whitespace-normal @max-4xl/list:empty:hidden",
+                        openByCard &&
+                          (cell.column.columnDef.meta?.cardTitle
+                            ? "@max-4xl/list:[&>a]:after:absolute @max-4xl/list:[&>a]:after:inset-0 @max-4xl/list:[&>a]:after:rounded-xl"
+                            : "@max-4xl/list:[&_:is(a,button)]:relative @max-4xl/list:[&_:is(a,button)]:z-10"),
                         cell.column.columnDef.meta?.cardTitle
                           ? "@max-4xl/list:order-first @max-4xl/list:pt-0 @max-4xl/list:text-lg"
                           : cell.column.columnDef.header

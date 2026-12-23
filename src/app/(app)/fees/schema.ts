@@ -41,3 +41,8 @@ export const voidSchema = z.object({
   id: z.uuid({ error: "Unknown record" }),
   reason: z.string({ error: "A reason is required" }).min(3, "Please give a short reason").max(500),
 });
+
+export const rejectProofSchema = z.object({
+  id: z.uuid({ error: "Unknown screenshot" }),
+  reason: z.string({ error: "Tell the student why" }).min(3, "Please give a short reason").max(300, "Keep it under 300 characters"),
+});

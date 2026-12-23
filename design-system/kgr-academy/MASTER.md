@@ -66,7 +66,8 @@ Light theme only.
 
 ## Layout
 
-- Phone: the role's everyday pages in a bottom bar, the rest under "More".
+- Phone: the role's everyday pages in a bottom bar, the rest under "More". Students is always in the bar.
+- Inner pages start with a Back button that names where it goes (`BackLink`). On list cards, tapping anywhere opens the item.
 - Every save, update or cancel ends with a toast that names what changed ("Batting Gloves updated."). If the action opens another page, use `FlashMessage`.
 - Loading pages show `LogoLoader` (the logo flipping), not grey boxes.
 - Lists use `DataTable`. Where the list has under 56rem of room (phones, tablets) each row becomes a card; mark its heading column with `meta: { cardTitle: true }`.

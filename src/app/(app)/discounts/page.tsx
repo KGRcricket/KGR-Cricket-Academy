@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InfoIcon } from "lucide-react";
+import { BackLink } from "@/components/back-link";
 import { PageHeader } from "@/components/page-header";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
@@ -56,6 +57,7 @@ export default async function DiscountsPage({ searchParams }: PageProps<"/discou
 
   return (
     <>
+      <BackLink href="/" phoneOnly>Home</BackLink>
       <PageHeader
         title="Discounts"
         description="Reduce a student's fee for one or more months."

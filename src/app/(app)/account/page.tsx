@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BackLink } from "@/components/back-link";
 import { PageHeader } from "@/components/page-header";
 import { RoleBadge } from "@/components/status-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,6 +21,7 @@ export default async function AccountPage() {
 
   return (
     <>
+      <BackLink href="/" phoneOnly>Home</BackLink>
       <PageHeader title="My account" description="Your details and password." />
       <div className="grid max-w-2xl gap-6">
         <Card>

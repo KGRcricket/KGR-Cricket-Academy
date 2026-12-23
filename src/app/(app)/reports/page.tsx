@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ExportButtons } from "@/components/export-buttons";
 import { MonthPicker } from "@/components/month-picker";
+import { BackLink } from "@/components/back-link";
 import { PageHeader } from "@/components/page-header";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -46,6 +47,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
 
   return (
     <>
+      <BackLink href="/" phoneOnly>Home</BackLink>
       <PageHeader title="Reports" description="Choose a report, then download it for Excel if you need it." />
 
       <nav aria-label="Reports" className="mb-6 flex flex-wrap gap-2">
